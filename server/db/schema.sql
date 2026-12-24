@@ -2,7 +2,7 @@
 -- Existing rows are kept; new columns are only added when missing.
 
 CREATE TABLE IF NOT EXISTS users (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
   password TEXT NOT NULL,
@@ -10,16 +10,16 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE TABLE IF NOT EXISTS roles (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   description TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS candidates (
-  id SERIAL PRIMARY KEY,
-  role_id INTEGER NOT NULL REFERENCES roles (id) ON DELETE CASCADE,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role_id UUID NOT NULL REFERENCES roles (id) ON DELETE CASCADE,
   filename TEXT NOT NULL,
   score INTEGER NOT NULL,
   matched_skills JSONB,
@@ -61,7 +61,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS account_type TEXT NOT NULL DEFAULT 'r
 
 -- A job seeker's own resume. One each, replaced when they upload a new one.
 CREATE TABLE IF NOT EXISTS resumes (
-  user_id INTEGER PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+  user_id UUID PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
   filename TEXT NOT NULL,
   resume_text TEXT NOT NULL,
   skills JSONB NOT NULL,
@@ -71,8 +71,8 @@ CREATE TABLE IF NOT EXISTS resumes (
 
 -- Jobs a seeker checked that resume against. `result` is the full report.
 CREATE TABLE IF NOT EXISTS jobs (
-  id SERIAL PRIMARY KEY,
-  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   description TEXT NOT NULL,
   score INTEGER NOT NULL,

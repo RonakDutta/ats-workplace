@@ -13,10 +13,10 @@ before(async () => {
   // The tables as they were before this version, with a row already in them.
   await pool.query(`
     DROP TABLE IF EXISTS jobs, resumes, candidates, roles, users;
-    CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, email TEXT UNIQUE, password TEXT);
-    CREATE TABLE roles (id SERIAL PRIMARY KEY, title TEXT, description TEXT,
-      user_id INTEGER REFERENCES users (id), created_at TIMESTAMP DEFAULT NOW());
-    CREATE TABLE candidates (id SERIAL PRIMARY KEY, role_id INTEGER REFERENCES roles (id),
+    CREATE TABLE users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT, email TEXT UNIQUE, password TEXT);
+    CREATE TABLE roles (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), title TEXT, description TEXT,
+      user_id UUID REFERENCES users (id), created_at TIMESTAMP DEFAULT NOW());
+    CREATE TABLE candidates (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), role_id UUID REFERENCES roles (id),
       filename TEXT, score INTEGER, matched_skills JSONB, missing_skills JSONB,
       all_candidate_skills JSONB, ai_summary TEXT, created_at TIMESTAMP DEFAULT NOW());
   `);
