@@ -37,11 +37,11 @@ export function ConfirmProvider({ children }) {
         describedBy={request?.description ? "confirm-description" : undefined}
       >
         <div className="px-6 pt-6 pb-2">
-          <h2 id="confirm-title" className="text-[17px] font-semibold text-ink">
+          <h2 id="confirm-title" className="text-[21px] font-semibold">
             {request?.title}
           </h2>
           {request?.description && (
-            <p id="confirm-description" className="t-sm text-muted mt-2">
+            <p id="confirm-description" className="text-muted mt-2">
               {request.description}
             </p>
           )}

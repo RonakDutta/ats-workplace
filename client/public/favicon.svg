@@ -1,18 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>
-    .plate { fill: #17171a; }
-    .glyph { stroke: #f6f6f7; }
-    @media (prefers-color-scheme: dark) {
-      .plate { fill: #f5f5f7; }
-      .glyph { stroke: #0b0b0d; }
-    }
-  </style>
-  <rect class="plate" width="32" height="32" rx="8" />
-  <path
-    class="glyph"
-    d="M9 11.5h11M9 16h14M9 20.5h8"
-    stroke-width="2.6"
-    stroke-linecap="round"
-    fill="none"
-  />
+  <path d="M6 2h14l7 7v21H6z" fill="#1c5b46" />
+  <path d="M20 2v7h7z" fill="#7cc4a4" />
+  <path d="M10.5 18.5l4 4 7.5-8.5" fill="none" stroke="#fff" stroke-width="2.8" />
 </svg>

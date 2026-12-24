@@ -1,55 +1,44 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { cn } from "../../lib/cn";
 
 const VARIANTS = {
-  // A faint top highlight gives the primary button the same pressed-glass
-  // finish as the Kumo emphasis button.
-  primary:
-    "bg-accent text-on-accent border-transparent hover:bg-accent-hover " +
-    "shadow-[inset_0_1px_0_0_oklch(100%_0_0/0.18),0_1px_2px_0_oklch(0%_0_0/0.12)] " +
-    "disabled:opacity-50 disabled:hover:bg-accent",
-  secondary:
-    "bg-surface text-ink border-line shadow-xs hover:bg-hover disabled:opacity-60 disabled:hover:bg-surface",
-  ghost:
-    "bg-transparent text-muted border-transparent hover:bg-hover hover:text-ink disabled:opacity-50",
-  danger:
-    "bg-surface text-bad border-line shadow-xs hover:border-bad-line hover:bg-bad-soft disabled:opacity-60",
-  solidDanger:
-    "bg-bad-mark text-white border-transparent hover:opacity-90 shadow-xs disabled:opacity-50",
+  primary: "bg-accent text-on-accent border-accent hover:bg-accent-hover hover:border-accent-hover",
+  secondary: "bg-sheet text-ink border-line-strong hover:bg-hover",
+  ghost: "bg-transparent text-muted border-transparent hover:bg-hover hover:text-ink",
+  danger: "bg-transparent text-danger border-transparent hover:bg-danger-soft",
+  solidDanger: "bg-danger text-sheet border-danger hover:opacity-90",
 };
 
 const SIZES = {
-  sm: "h-7.5 px-2.5 text-[13px] gap-1.5 rounded-md",
-  md: "h-9 px-3.5 text-[14px] gap-2 rounded-lg",
-  lg: "h-10 px-4 text-[14px] gap-2 rounded-lg",
-  icon: "h-9 w-9 justify-center rounded-lg",
+  sm: "h-8 px-2.5 text-[14px] gap-1.5",
+  md: "h-10 px-4 text-[15px] gap-2",
 };
 
-/**
- * `loading` only disables the button. The label passed in says what is
- * happening ("Saving", "Analysing 2 of 5").
- */
-const Button = React.forwardRef(function Button(
-  { variant = "secondary", size = "md", loading = false, disabled, className, children, ...props },
-  ref,
-) {
+function buttonClasses({ variant = "secondary", size = "md", className }) {
+  return cn(
+    "inline-flex items-center justify-center rounded-[4px] border font-medium whitespace-nowrap",
+    "transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none",
+    VARIANTS[variant],
+    SIZES[size],
+    className,
+  );
+}
+
+/** `loading` disables the button. Its label should say what is happening. */
+export default function Button({ variant, size, loading, disabled, className, type = "button", ...props }) {
   return (
     <button
-      ref={ref}
+      type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cn(
-        "inline-flex items-center justify-center font-medium whitespace-nowrap select-none border",
-        "transition-colors duration-150",
-        VARIANTS[variant],
-        SIZES[size],
-        className,
-      )}
+      className={buttonClasses({ variant, size, className })}
       {...props}
-    >
-      {children}
-    </button>
+    />
   );
-});
+}
 
-export default Button;
+/** A link that looks like a button, for going somewhere rather than doing something. */
+export function ButtonLink({ variant, size, className, ...props }) {
+  return <Link className={buttonClasses({ variant, size, className })} {...props} />;
+}

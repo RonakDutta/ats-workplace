@@ -28,6 +28,10 @@ export function clearSession() {
   localStorage.removeItem(USER_KEY);
 }
 
+export function firstName() {
+  return getUser()?.name?.trim().split(/\s+/)[0] ?? "";
+}
+
 export function initials(name) {
   if (!name) return "U";
   return name
@@ -37,14 +41,4 @@ export function initials(name) {
     .map((part) => part[0])
     .join("")
     .toUpperCase();
-}
-
-/**
- * The sidebar keeps its own copy of the role list. Anything that changes a role
- * announces it here rather than relying on a route change to force a refetch.
- */
-export const ROLES_CHANGED = "ats:roles-changed";
-
-export function announceRolesChanged() {
-  window.dispatchEvent(new CustomEvent(ROLES_CHANGED));
 }

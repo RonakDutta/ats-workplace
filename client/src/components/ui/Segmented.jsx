@@ -1,36 +1,30 @@
 import React from "react";
 import { cn } from "../../lib/cn";
 
-/**
- * Kumo's segmented control: a recessed pill track with the selected option
- * raised on a white chip.
- */
+/** A few options side by side, one of them chosen. */
 export default function Segmented({ label, value, onChange, options, className }) {
   return (
     <div
-      role="radiogroup"
+      role="group"
       aria-label={label}
-      className={cn("inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-recessed border border-line-soft", className)}
+      className={cn("inline-flex flex-wrap rounded-[4px] border border-line-strong p-0.5 gap-0.5", className)}
     >
-      {options.map(({ value: optionValue, label: optionLabel, icon: Icon, title }) => {
-        const active = value === optionValue;
+      {options.map((option) => {
+        const active = option.value === value;
+        const Icon = option.icon;
         return (
           <button
-            key={optionValue}
+            key={option.value}
             type="button"
-            role="radio"
-            aria-checked={active}
-            title={title}
-            onClick={() => onChange(optionValue)}
+            aria-pressed={active}
+            onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 h-7.5 px-3 rounded-md text-[13px] transition-colors duration-150",
-              active
-                ? "bg-surface text-ink font-medium shadow-sm ring-1 ring-line"
-                : "text-faint hover:text-ink",
+              "inline-flex items-center gap-1.5 h-8.5 px-2.5 sm:px-3 rounded-[2px] text-[15px] transition-colors duration-150",
+              active ? "bg-accent text-on-accent font-medium" : "text-muted hover:bg-hover hover:text-ink",
             )}
           >
-            {Icon && <Icon className="size-3.5" />}
-            {optionLabel}
+            {Icon && <Icon className="size-4 max-sm:hidden" />}
+            {option.label}
           </button>
         );
       })}

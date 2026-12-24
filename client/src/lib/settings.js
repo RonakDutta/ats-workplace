@@ -42,6 +42,7 @@ export function setStrictness(value) {
   write(STRICTNESS, String(value));
 }
 
+/** Only catches obvious slips. Google decides whether a key really works. */
 export function looksLikeGeminiKey(value) {
-  return value.startsWith("AIza") && value.length > 20;
+  return value.length > 20 && !/\s/.test(value);
 }

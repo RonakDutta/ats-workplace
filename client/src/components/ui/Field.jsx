@@ -1,75 +1,77 @@
 import React from "react";
+import { Eye, EyeOff, Search } from "lucide-react";
 import { cn } from "../../lib/cn";
 
-const CONTROL =
-  "w-full bg-surface text-ink placeholder:text-ghost border rounded-lg shadow-xs " +
-  "transition-[border-color,box-shadow] duration-150 " +
-  "focus:outline-none focus-visible:outline-none " +
-  "disabled:bg-sunken disabled:text-faint disabled:shadow-none disabled:cursor-not-allowed";
-
-function stateRing(invalid) {
-  return invalid
-    ? "border-bad-mark focus:shadow-[0_0_0_1.5px_var(--bad-line)]"
-    : "border-line hover:border-line-strong focus:border-transparent focus:shadow-[0_0_0_1.5px_var(--focus)]";
+function control(invalid) {
+  return cn(
+    "w-full rounded-[4px] border bg-sheet text-ink placeholder:text-faint transition-colors duration-150",
+    "focus:outline-2 focus:outline-offset-0 focus:outline-accent disabled:bg-sunken disabled:text-faint",
+    invalid ? "border-danger" : "border-line-strong hover:border-faint",
+  );
 }
 
-export const Input = React.forwardRef(function Input({ className, invalid, ...props }, ref) {
+export function Input({ className, invalid, ...props }) {
   return (
     <input
-      ref={ref}
       aria-invalid={invalid || undefined}
-      className={cn(CONTROL, stateRing(invalid), "h-9 px-3 text-[14px]", className)}
+      className={cn(control(invalid), "h-10 px-3 text-[16px]", className)}
       {...props}
     />
   );
-});
+}
 
-export const Textarea = React.forwardRef(function Textarea(
-  { className, invalid, ...props },
-  ref,
-) {
+export function Textarea({ className, invalid, ...props }) {
   return (
     <textarea
-      ref={ref}
       aria-invalid={invalid || undefined}
-      className={cn(
-        CONTROL,
-        stateRing(invalid),
-        "px-3 py-2.5 text-[14px] leading-[1.65] resize-y custom-scrollbar",
-        className,
-      )}
+      className={cn(control(invalid), "px-3 py-2.5 text-[16px] leading-relaxed resize-y", className)}
       {...props}
     />
   );
-});
+}
 
-export const Select = React.forwardRef(function Select({ className, children, ...props }, ref) {
+export function Select({ className, ...props }) {
+  return <select className={cn(control(false), "h-10 pl-3 pr-8 text-[15px]", className)} {...props} />;
+}
+
+export function SearchInput({ label, className, ...props }) {
   return (
-    <select
-      ref={ref}
-      className={cn(CONTROL, stateRing(false), "h-9 pl-3 pr-8 text-[14px]", className)}
-      {...props}
-    >
-      {children}
-    </select>
+    <div className={cn("relative", className)}>
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-faint pointer-events-none" />
+      <Input type="search" aria-label={label} placeholder={label} className="pl-9 text-[15px]" {...props} />
+    </div>
   );
-});
+}
 
-export function Field({ label, hint, error, htmlFor, optional, children, className }) {
+/** Password style input with a button to reveal what was typed. */
+export function SecretInput({ what, ...props }) {
+  const [visible, setVisible] = React.useState(false);
+  const Icon = visible ? EyeOff : Eye;
   return (
-    <div className={cn("space-y-1.5", className)}>
-      {label && (
-        <label htmlFor={htmlFor} className="block text-[14px] font-medium text-ink">
-          {label}
-          {optional && <span className="font-normal text-faint"> (optional)</span>}
-        </label>
-      )}
+    <div className="relative">
+      <Input type={visible ? "text" : "password"} {...props} className="pr-11" />
+      <button
+        type="button"
+        onClick={() => setVisible(!visible)}
+        aria-label={`${visible ? "Hide" : "Show"} ${what}`}
+        className="absolute right-1 top-1 size-8 rounded-[3px] flex items-center justify-center text-faint hover:text-ink hover:bg-hover"
+      >
+        <Icon className="size-4" />
+      </button>
+    </div>
+  );
+}
+
+export function Field({ label, hint, error, htmlFor, children }) {
+  return (
+    <div>
+      <label htmlFor={htmlFor} className="block mb-1.5 text-[15px] font-semibold">
+        {label}
+      </label>
       {children}
-      {error ? (
-        <p className="t-sm text-bad">{error}</p>
-      ) : hint ? (
-        <p className="t-sm text-faint">{hint}</p>
-      ) : null}
+      {(error || hint) && (
+        <p className={cn("mt-1.5 text-[14px]", error ? "text-danger" : "text-faint")}>{error || hint}</p>
+      )}
     </div>
   );
 }
