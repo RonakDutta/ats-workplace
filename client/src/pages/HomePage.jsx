@@ -100,7 +100,7 @@ function ReviewItem({ candidate }) {
           {displayName(candidate)}
         </Link>
         <p className="text-[15px] text-faint">{candidate.role_title}</p>
-        <p className="mt-1.5 font-serif text-muted line-clamp-2">{candidate.ai_summary}</p>
+        <p className="mt-1.5 text-muted line-clamp-2">{candidate.ai_summary}</p>
       </div>
       <div className="w-28 shrink-0">
         <Score score={candidate.score} />
@@ -157,7 +157,7 @@ function Welcome() {
         <ol className="space-y-6">
           {STEPS.map(([title, body], index) => (
             <li key={title} className="flex gap-5">
-              <span className="font-serif text-[22px] leading-none text-faint tabular-nums w-5">{index + 1}</span>
+              <span className="text-[22px] leading-none text-faint tabular-nums w-5">{index + 1}</span>
               <div>
                 <p className="font-semibold leading-tight">{title}</p>
                 <p className="mt-1 text-muted max-w-[56ch]">{body}</p>

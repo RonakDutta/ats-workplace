@@ -279,7 +279,7 @@ function Ranking({ roleId, candidates, onStatusChange }) {
       )}
 
       {selected.length > 0 && (
-        <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-4 rounded-[4px] bg-sheet shadow-float pl-4 pr-2 py-2">
+        <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-4 rounded-xl bg-sheet shadow-float pl-4 pr-2 py-2">
           <p className="text-[15px]">
             {selected.length === 1 ? "Pick one or two more to compare" : `${selected.length} selected`}
           </p>

@@ -39,8 +39,11 @@ const data = (request) => request.then((response) => response.data);
 export const loginUser = (email, password) =>
   data(api.post("/auth/login", { email, password }));
 
-export const signupUser = (name, email, password) =>
-  data(api.post("/auth/signup", { name, email, password }));
+export const signupUser = (name, email, password, accountType) =>
+  data(api.post("/auth/signup", { name, email, password, account_type: accountType }));
+
+export const changeAccountType = (accountType) =>
+  data(api.patch("/account", { account_type: accountType }));
 
 // Roles
 export const getAllRoles = () => data(api.get("/roles"));
@@ -69,6 +72,22 @@ export const analyzeResume = (roleId, file, { apiKey, strictness }) => {
 
 // Insights
 export const getMetrics = () => data(api.get("/metrics"));
+
+// A job seeker's own resume, and the jobs it was checked against
+export const getResume = () => data(api.get("/resume"));
+export const deleteResume = () => data(api.delete("/resume"));
+export const uploadResume = (file) => {
+  const form = new FormData();
+  form.append("resume", file);
+  return data(api.put("/resume", form));
+};
+
+export const getAllJobs = () => data(api.get("/jobs"));
+export const getJobById = (id) => data(api.get(`/jobs/${id}`));
+export const createJob = (job, options) => data(api.post("/jobs", { ...job, ...options }));
+export const updateJob = (id, job, options) => data(api.put(`/jobs/${id}`, { ...job, ...options }));
+export const recheckJob = (id, options) => data(api.post(`/jobs/${id}/recheck`, options));
+export const deleteJob = (id) => data(api.delete(`/jobs/${id}`));
 
 /** The message the server sent, or a general one when it could not be reached. */
 export const errorMessage = (error) =>

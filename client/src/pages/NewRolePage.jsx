@@ -83,7 +83,7 @@ export default function NewRolePage() {
                     }}
                     invalid={Boolean(errors.description)}
                     disabled={creating}
-                    className="min-h-72 font-serif"
+                    className="min-h-72"
                   />
                 </Field>
               </div>

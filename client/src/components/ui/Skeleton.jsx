@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn";
 
 /** Block that holds a layout's shape while data loads. */
 export default function Skeleton({ className }) {
-  return <div aria-hidden="true" className={cn("h-4 rounded-[3px] bg-sunken", className)} />;
+  return <div aria-hidden="true" className={cn("h-4 rounded-lg bg-sunken", className)} />;
 }
 
 export function SkeletonRows({ rows = 5 }) {

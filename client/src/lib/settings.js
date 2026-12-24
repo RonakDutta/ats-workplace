@@ -42,6 +42,9 @@ export function setStrictness(value) {
   write(STRICTNESS, String(value));
 }
 
+/** What the server needs to know each time it scores. */
+export const scoringOptions = () => ({ apiKey: getApiKey(), strictness: getStrictness() });
+
 /** Only catches obvious slips. Google decides whether a key really works. */
 export function looksLikeGeminiKey(value) {
   return value.length > 20 && !/\s/.test(value);

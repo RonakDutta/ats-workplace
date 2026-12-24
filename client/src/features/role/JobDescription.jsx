@@ -6,14 +6,15 @@ import { Field, Input, Textarea } from "../../components/ui/Field";
 import { parseDescription } from "../../lib/jobDescription";
 import { errorMessage } from "../../services/api";
 
-/** The job description as a document, with the skills it asks for marked. */
-export default function JobDescription({ role, skills, onSave, disabled }) {
+/** The job description with the skills it asks for marked. `role` is a recruiter's role or a seeker's job. */
+export default function JobDescription({ role, skills, nameLabel = "Role name", onSave, disabled }) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
     return (
       <EditForm
         role={role}
+        nameLabel={nameLabel}
         onCancel={() => setEditing(false)}
         onSave={async (changes) => {
           await onSave(changes);
@@ -63,7 +64,7 @@ function Block({ block, skills }) {
   );
 }
 
-function EditForm({ role, onSave, onCancel }) {
+function EditForm({ role, nameLabel, onSave, onCancel }) {
   const [title, setTitle] = useState(role.title);
   const [description, setDescription] = useState(role.description);
   const [saving, setSaving] = useState(false);
@@ -82,7 +83,7 @@ function EditForm({ role, onSave, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <Field label="Role name" htmlFor="role-title">
+      <Field label={nameLabel} htmlFor="role-title">
         <Input id="role-title" value={title} onChange={(event) => setTitle(event.target.value)} />
       </Field>
       <Field
@@ -95,7 +96,7 @@ function EditForm({ role, onSave, onCancel }) {
           id="role-description"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
-          className="min-h-96 font-serif"
+          className="min-h-96"
         />
       </Field>
       <div className="flex gap-2">

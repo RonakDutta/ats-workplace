@@ -2,39 +2,43 @@
 
 /* ---------------------------------------------------------------------------
    Palette
-   White sheets on a grey-green desk, blue-black ink, and one bottle green for
-   actions and good news. Ochre marks what needs a second look and red is kept
-   for deleting and errors.
+   White cards on light grey, near-black for main buttons, and one soft blue
+   for links, good scores and highlighted words. Amber means "take a look" and
+   red is kept for deleting and errors.
 --------------------------------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
-  --desk: #e9ece8;
+  --desk: #f2f3f6;
   --sheet: #ffffff;
-  --sunken: #f5f7f4;
-  --hover: #f0f3ef;
-  --fill: #dfe4de;
+  --sunken: #f5f6f9;
+  --hover: #f5f6f9;
+  --fill: #e8eaf0;
 
-  --line: #dde2dc;
-  --line-strong: #b9c2b9;
+  --line: #e7e9ef;
+  --line-strong: #c6cbd6;
 
-  --ink: #17211f;
-  --muted: #424f4b;
-  --faint: #5f6c67;
+  --ink: #14161d;
+  --muted: #454a58;
+  --faint: #636979;
 
-  --accent: #1c5b46;
-  --accent-hover: #134534;
-  --accent-soft: #e6f0ea;
-  --on-accent: #ffffff;
+  --primary: #181a22;
+  --primary-hover: #30333f;
+  --on-primary: #ffffff;
 
-  --caution: #85560a;
-  --danger: #a3301f;
-  --danger-soft: #fbecea;
+  --accent: #2c5fd6;
+  --accent-hover: #1f49ab;
+  --accent-soft: #e9f0ff;
 
-  --marker: #f4edab;
-  --scrim: rgb(23 33 31 / 0.45);
-  --sheet-shadow: 0 1px 2px rgb(23 33 31 / 0.08), 0 12px 32px -16px rgb(23 33 31 / 0.18);
+  --caution: #8f5a00;
+  --caution-ring: #e5a12f;
+  --danger: #b3261e;
+  --danger-soft: #fdeceb;
+
+  --marker: #d9e6ff;
+  --scrim: rgb(20 22 29 / 0.4);
+  --sheet-shadow: 0 1px 2px rgb(20 22 29 / 0.04), 0 8px 28px -12px rgb(20 22 29 / 0.1);
 }
 
 /* Screen only, so a page printed from dark mode still comes out black on white. */
@@ -42,37 +46,40 @@
   .dark {
     color-scheme: dark;
 
-    --desk: #111614;
-    --sheet: #1a211e;
-    --sunken: #202825;
-    --hover: #242d29;
-    --fill: #34403b;
+    --desk: #0f1015;
+    --sheet: #191b22;
+    --sunken: #21242d;
+    --hover: #21242d;
+    --fill: #2c303b;
 
-    --line: #2e3834;
-    --line-strong: #4d5b55;
+    --line: #292c36;
+    --line-strong: #474c5a;
 
-    --ink: #e8ede9;
-    --muted: #bcc7c1;
-    --faint: #93a09a;
+    --ink: #eceef3;
+    --muted: #bcc1cd;
+    --faint: #9197a6;
 
-    --accent: #7cc4a4;
-    --accent-hover: #97d5b9;
-    --accent-soft: #21392f;
-    --on-accent: #0f1f18;
+    --primary: #eceef3;
+    --primary-hover: #ffffff;
+    --on-primary: #14161d;
 
-    --caution: #dcab57;
-    --danger: #ec8a78;
-    --danger-soft: #3b2420;
+    --accent: #8fb2ff;
+    --accent-hover: #b3cbff;
+    --accent-soft: #202c47;
 
-    --marker: #4d4a1d;
+    --caution: #ecb458;
+    --caution-ring: #d99a35;
+    --danger: #ff9c92;
+    --danger-soft: #3f2323;
+
+    --marker: #2c4272;
     --scrim: rgb(0 0 0 / 0.6);
-    --sheet-shadow: 0 0 0 1px #2a332f;
+    --sheet-shadow: 0 0 0 1px #262932;
   }
 }
 
 @theme inline {
-  --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-desk: var(--desk);
   --color-sheet: var(--sheet);
@@ -87,15 +94,18 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
-  --color-on-accent: var(--on-accent);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
   --color-caution: var(--caution);
+  --color-caution-ring: var(--caution-ring);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-marker: var(--marker);
   --color-scrim: var(--scrim);
 
   --shadow-sheet: var(--sheet-shadow);
-  --shadow-float: 0 0 0 1px var(--line), 0 12px 32px -8px rgb(0 0 0 / 0.25);
+  --shadow-float: 0 0 0 1px var(--line), 0 16px 40px -12px rgb(0 0 0 / 0.22);
 }
 
 @layer base {
@@ -115,7 +125,6 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
     text-wrap: balance;
   }
 
@@ -131,7 +140,9 @@
   mark {
     background-color: var(--marker);
     color: inherit;
-    padding: 0 0.1em;
+    padding: 0.05em 0.25em;
+    border-radius: 0.35em;
+    box-decoration-break: clone;
   }
 }
 
@@ -149,9 +160,8 @@
 
   /* Long text that is meant to be read, such as a summary or job description. */
   .prose-doc {
-    font-family: var(--font-serif);
     font-size: 1.0625rem;
-    line-height: 1.65;
+    line-height: 1.6;
     max-width: 68ch;
   }
 }

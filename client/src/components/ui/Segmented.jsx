@@ -7,7 +7,7 @@ export default function Segmented({ label, value, onChange, options, className }
     <div
       role="group"
       aria-label={label}
-      className={cn("inline-flex flex-wrap rounded-[4px] border border-line-strong p-0.5 gap-0.5", className)}
+      className={cn("inline-flex flex-wrap rounded-xl border border-line-strong p-0.5 gap-0.5", className)}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -19,8 +19,8 @@ export default function Segmented({ label, value, onChange, options, className }
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 h-8.5 px-2.5 sm:px-3 rounded-[2px] text-[15px] transition-colors duration-150",
-              active ? "bg-accent text-on-accent font-medium" : "text-muted hover:bg-hover hover:text-ink",
+              "inline-flex items-center gap-1.5 h-8.5 px-2.5 sm:px-3 rounded-lg text-[15px] transition-colors duration-150",
+              active ? "bg-primary text-on-primary font-medium" : "text-muted hover:bg-hover hover:text-ink",
             )}
           >
             {Icon && <Icon className="size-4 max-sm:hidden" />}

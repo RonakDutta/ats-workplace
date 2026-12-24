@@ -6,7 +6,9 @@ import { Field, SecretInput } from "../components/ui/Field";
 import Segmented from "../components/ui/Segmented";
 import ThemeToggle from "../components/ui/ThemeToggle";
 import useSignOut from "../hooks/useSignOut";
-import { getUser } from "../lib/session";
+import AccountTypePicker from "../features/account/AccountTypePicker";
+import { getAccountType, getToken, getUser, setSession } from "../lib/session";
+import { changeAccountType, errorMessage } from "../services/api";
 import { getApiKey, getStrictness, looksLikeGeminiKey, setApiKey, setStrictness } from "../lib/settings";
 import { STRICTNESS_PRESETS, describeStrictness } from "../lib/strictness";
 
@@ -17,8 +19,8 @@ export default function SettingsPage() {
   return (
     <Page>
       <Sheet>
-        <SheetHeader title="Settings" intro="Saved in this browser and used for every role." />
-        <Section title="Scoring" hint="What matters more when resumes are ranked">
+        <SheetHeader title="Settings" intro="Scoring, key and appearance are saved in this browser." />
+        <Section title="Scoring" hint="What matters more when a resume is scored">
           <Strictness />
         </Section>
         <Section title="AI summaries" hint="Optional. Scores work without a key.">
@@ -26,6 +28,9 @@ export default function SettingsPage() {
         </Section>
         <Section title="Appearance">
           <ThemeToggle />
+        </Section>
+        <Section title="Using it for" hint="Nothing you saved is lost when you switch">
+          <AccountType />
         </Section>
         <Section title="Account">
           <p className="font-semibold">{user?.name}</p>
@@ -36,6 +41,28 @@ export default function SettingsPage() {
         </Section>
       </Sheet>
     </Page>
+  );
+}
+
+function AccountType() {
+  const [saving, setSaving] = useState(false);
+
+  const change = async (type) => {
+    setSaving(true);
+    try {
+      setSession(getToken(), await changeAccountType(type));
+      // The menu and home page depend on this, so start again from the home page.
+      window.location.assign("/");
+    } catch (error) {
+      toast.error(errorMessage(error));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-xl">
+      <AccountTypePicker value={getAccountType()} onChange={change} disabled={saving} />
+    </div>
   );
 }
 

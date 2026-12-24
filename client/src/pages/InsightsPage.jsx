@@ -136,7 +136,7 @@ function DayChart({ days }) {
               <>
                 <span className="mb-1 tabular-nums text-muted">{count}</span>
                 <div
-                  className="bg-accent rounded-t-[3px] group-hover:bg-accent-hover"
+                  className="bg-accent rounded-t-md group-hover:bg-accent-hover"
                   style={{ height: `${(count / max) * 80}%` }}
                 />
               </>

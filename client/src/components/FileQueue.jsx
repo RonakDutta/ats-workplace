@@ -22,7 +22,7 @@ export default function FileQueue({ files, problems = [], onRemove, disabled }) 
               onClick={() => onRemove(file)}
               disabled={disabled}
               aria-label={`Remove ${file.name}`}
-              className="size-8 rounded-[3px] flex items-center justify-center text-faint hover:text-danger hover:bg-danger-soft disabled:opacity-40"
+              className="size-8 rounded-lg flex items-center justify-center text-faint hover:text-danger hover:bg-danger-soft disabled:opacity-40"
             >
               <X className="size-4" />
             </button>
@@ -37,7 +37,7 @@ export function DropArea({ isDragActive, onBrowse, disabled }) {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-4 px-5 py-5 rounded-[4px] border border-dashed",
+        "flex flex-wrap items-center justify-between gap-4 px-5 py-5 rounded-2xl border border-dashed",
         isDragActive ? "border-accent bg-accent-soft" : "border-line-strong",
       )}
     >
@@ -57,7 +57,7 @@ export function DropOverlay({ visible }) {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-40 bg-scrim flex items-center justify-center p-6 pointer-events-none">
-      <p className="bg-sheet shadow-float rounded-[3px] px-10 py-8 font-serif text-[22px] font-semibold">
+      <p className="bg-sheet shadow-float rounded-3xl px-10 py-8 text-[22px] font-semibold">
         Let go to add these resumes
       </p>
     </div>

@@ -16,9 +16,9 @@ export default function ProgressBar({ done, total, label }) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-label="Scoring progress"
-        className="h-1.5 bg-fill"
+        className="h-2 rounded-full overflow-hidden bg-fill"
       >
-        <div className="h-full bg-accent transition-[width]" style={{ width: `${(done / total) * 100}%` }} />
+        <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(done / total) * 100}%` }} />
       </div>
     </div>
   );

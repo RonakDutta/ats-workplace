@@ -14,7 +14,7 @@ export default function Evidence({ skills, evidence }) {
         return (
           <div key={skill} className="grid gap-x-6 sm:grid-cols-[9rem_minmax(0,1fr)] break-inside-avoid">
             <dt className="font-semibold">{skill}</dt>
-            <dd className="font-serif text-muted break-words">
+            <dd className="text-muted break-words">
               {quote ? <Highlight text={quote} words={[skill]} /> : "Found in the resume"}
             </dd>
           </div>

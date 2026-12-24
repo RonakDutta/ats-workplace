@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { cn } from "../../lib/cn";
 
 const VARIANTS = {
-  primary: "bg-accent text-on-accent border-accent hover:bg-accent-hover hover:border-accent-hover",
+  primary: "bg-primary text-on-primary border-primary hover:bg-primary-hover hover:border-primary-hover",
   secondary: "bg-sheet text-ink border-line-strong hover:bg-hover",
   ghost: "bg-transparent text-muted border-transparent hover:bg-hover hover:text-ink",
   danger: "bg-transparent text-danger border-transparent hover:bg-danger-soft",
@@ -17,7 +17,7 @@ const SIZES = {
 
 function buttonClasses({ variant = "secondary", size = "md", className }) {
   return cn(
-    "inline-flex items-center justify-center rounded-[4px] border font-medium whitespace-nowrap",
+    "inline-flex items-center justify-center rounded-xl border font-medium whitespace-nowrap",
     "transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none",
     VARIANTS[variant],
     SIZES[size],

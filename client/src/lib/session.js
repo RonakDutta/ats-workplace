@@ -23,6 +23,11 @@ export function setSession(token, user) {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
+/** "seeker" or "recruiter". Sessions from before there was a choice are recruiters. */
+export function getAccountType() {
+  return getUser()?.account_type ?? "recruiter";
+}
+
 export function clearSession() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);

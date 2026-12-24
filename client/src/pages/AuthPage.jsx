@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Card from "../components/Card";
 import Logo from "../components/Logo";
-import Score from "../components/Score";
-import { Sheet } from "../components/Sheet";
+import ScoreRing from "../components/ScoreRing";
 import Button from "../components/ui/Button";
 import { Field, Input, SecretInput } from "../components/ui/Field";
+import AccountTypePicker from "../features/account/AccountTypePicker";
 import Evidence from "../features/candidates/Evidence";
 import usePageTitle from "../hooks/usePageTitle";
 import { setSession } from "../lib/session";
@@ -18,7 +19,7 @@ export default function AuthPage() {
       <div className="flex flex-col bg-sheet px-6 sm:px-12 py-7">
         <Logo />
         <main className="flex-1 flex items-center py-12">
-          <div className="w-full max-w-sm mx-auto">
+          <div className="w-full max-w-md mx-auto">
             <AuthForm />
           </div>
         </main>
@@ -33,6 +34,7 @@ export default function AuthPage() {
 function AuthForm() {
   const navigate = useNavigate();
   const [isSignup, setIsSignup] = useState(false);
+  const [accountType, setAccountType] = useState("seeker");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -68,7 +70,7 @@ function AuthForm() {
     setSubmitting(true);
     try {
       const { token, user } = isSignup
-        ? await signupUser(form.name, form.email, form.password)
+        ? await signupUser(form.name, form.email, form.password, accountType)
         : await loginUser(form.email, form.password);
       setSession(token, user);
       navigate("/");
@@ -80,16 +82,17 @@ function AuthForm() {
 
   return (
     <>
-      <h1 className="text-[36px] leading-[1.15] font-semibold tracking-[-0.015em]">
-        {isSignup ? "Create your account" : "Find the right people in the pile"}
+      <h1 className="text-[36px] leading-[1.15] font-semibold tracking-[-0.02em]">
+        {isSignup ? "Create your account" : "See how well a resume fits the job"}
       </h1>
       <p className="mt-3 text-[17px] text-muted">
         {isSignup
-          ? "Then add a role and a few resumes to see your first ranking."
-          : "Score resumes against a job description and see the evidence behind every match."}
+          ? "Pick what you are here for. You can switch later in settings."
+          : "Check your own before you apply, or rank everyone who applied to you."}
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+        {isSignup && <AccountTypePicker value={accountType} onChange={setAccountType} disabled={submitting} />}
         {isSignup && (
           <Field label="Name" htmlFor="name" error={errors.name}>
             <Input autoComplete="name" {...fieldProps("name")} />
@@ -148,22 +151,20 @@ const SAMPLE_EVIDENCE = [
 /** A made-up report, built from the same parts as a real one. */
 function SampleReport() {
   return (
-    <Sheet className="w-full max-w-xl">
-      <div className="flex items-start justify-between gap-6 pb-7">
-        <div>
-          <p className="text-[15px] text-faint">Example report</p>
-          <h2 className="mt-1 text-[30px] font-semibold leading-tight">Priya Sharma</h2>
-          <p className="text-muted">For Senior Frontend Engineer</p>
+    <div className="w-full max-w-xl space-y-5">
+      <Card>
+        <div className="flex items-center gap-7">
+          <ScoreRing score={88} large />
+          <div>
+            <p className="text-[15px] text-faint">Example: Frontend Engineer</p>
+            <p className="mt-0.5 text-[24px] font-bold tracking-tight text-accent">Strong match</p>
+            <p className="mt-1.5 text-muted">Seven years of frontend work that maps closely to this job.</p>
+          </div>
         </div>
-        <Score score={88} large />
-      </div>
-      <p className="prose-doc border-t border-line py-6">
-        A strong fit. Seven years of frontend work, with a dashboard rebuild that maps closely to this role. Ask about
-        GraphQL, which the resume does not mention.
-      </p>
-      <div className="border-t border-line pt-6">
+      </Card>
+      <Card title="What the resume shows">
         <Evidence skills={SAMPLE_EVIDENCE.map(({ skill }) => skill)} evidence={SAMPLE_EVIDENCE} />
-      </div>
-    </Sheet>
+      </Card>
+    </div>
   );
 }

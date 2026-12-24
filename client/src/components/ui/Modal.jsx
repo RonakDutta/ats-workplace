@@ -80,7 +80,7 @@ export default function Modal({
         tabIndex={-1}
         className={cn(
           "relative w-full sm:max-w-110 bg-sheet",
-          "rounded-t-[6px] sm:rounded-[4px] shadow-float focus:outline-none",
+          "rounded-t-3xl sm:rounded-3xl shadow-float focus:outline-none",
           className,
         )}
       >

@@ -36,7 +36,7 @@ export function StatusMenu({ candidate, onChange }) {
           type="button"
           aria-label={`Decision for ${displayName(candidate)}: ${statusLabel(candidate.status)}`}
           className={cn(
-            "inline-flex items-center gap-1.5 h-9 px-2 -ml-2 rounded-[3px] text-[15px] whitespace-nowrap hover:bg-fill",
+            "inline-flex items-center gap-1.5 h-9 px-2 -ml-2 rounded-lg text-[15px] whitespace-nowrap hover:bg-fill",
             color,
           )}
         >

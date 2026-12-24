@@ -55,7 +55,7 @@ export default function ComparePage() {
                   <td className="w-28 sm:w-40" />
                   {people.map((person) => (
                     <th key={person.id} scope="col" className="pb-4 pr-6 align-bottom font-normal">
-                      <Link to={candidatePath(person)} className="font-serif text-[21px] font-semibold hover:text-accent break-words">
+                      <Link to={candidatePath(person)} className="text-[21px] font-semibold hover:text-accent break-words">
                         {displayName(person)}
                       </Link>
                     </th>
@@ -77,7 +77,7 @@ export default function ComparePage() {
                 <Row
                   label="Summary"
                   people={people}
-                  render={(person) => <p className="font-serif text-[16px]">{person.ai_summary}</p>}
+                  render={(person) => <p className="text-[16px]">{person.ai_summary}</p>}
                 />
                 <SkillRows title="Must have" people={people} matched="matched_skills" missing="missing_skills" />
                 <SkillRows title="Nice to have" people={people} matched="matched_preferred" missing="missing_preferred" />
@@ -112,7 +112,7 @@ function SkillRows({ title, people, matched, missing }) {
   return (
     <>
       <tr>
-        <th scope="colgroup" colSpan={people.length + 1} className="pt-8 pb-2 font-serif text-[18px] font-semibold">
+        <th scope="colgroup" colSpan={people.length + 1} className="pt-8 pb-2 text-[18px] font-semibold">
           {title}
         </th>
       </tr>

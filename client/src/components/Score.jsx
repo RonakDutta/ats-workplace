@@ -9,7 +9,7 @@ export default function Score({ score, large }) {
     <span className="inline-flex flex-col">
       <span
         className={cn(
-          "font-serif font-semibold tabular-nums leading-none",
+          " font-semibold tabular-nums leading-none",
           large ? "text-[56px] tracking-[-0.02em]" : "text-[22px]",
         )}
       >

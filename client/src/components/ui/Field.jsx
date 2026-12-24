@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 
 function control(invalid) {
   return cn(
-    "w-full rounded-[4px] border bg-sheet text-ink placeholder:text-faint transition-colors duration-150",
+    "w-full rounded-xl border bg-sheet text-ink placeholder:text-faint transition-colors duration-150",
     "focus:outline-2 focus:outline-offset-0 focus:outline-accent disabled:bg-sunken disabled:text-faint",
     invalid ? "border-danger" : "border-line-strong hover:border-faint",
   );
@@ -54,7 +54,7 @@ export function SecretInput({ what, ...props }) {
         type="button"
         onClick={() => setVisible(!visible)}
         aria-label={`${visible ? "Hide" : "Show"} ${what}`}
-        className="absolute right-1 top-1 size-8 rounded-[3px] flex items-center justify-center text-faint hover:text-ink hover:bg-hover"
+        className="absolute right-1 top-1 size-8 rounded-lg flex items-center justify-center text-faint hover:text-ink hover:bg-hover"
       >
         <Icon className="size-4" />
       </button>
