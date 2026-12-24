@@ -1,5 +1,5 @@
-from skills import find_evidence
-from tips import find_tips, lines_with_results
+from services.skills import find_evidence
+from services.tips import find_tips, lines_with_results
 
 PROFILE = {"email": "a@example.com", "years_experience": 3.2}
 RESULTS = "Cut the loading time of the dashboard by 40%"

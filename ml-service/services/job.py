@@ -1,6 +1,6 @@
 import re
 
-from skills import find_skills
+from services.skills import find_skills
 
 OPTIONAL = re.compile(
     r"nice[- ]to[- ]have|good to have|\bpreferred\b|\bbonus\b|\bdesirable\b|\boptional\b|"

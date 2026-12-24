@@ -1,6 +1,6 @@
 import pytest
 
-from skills import find_evidence, find_skills
+from services.skills import find_evidence, find_skills
 
 
 @pytest.mark.parametrize(

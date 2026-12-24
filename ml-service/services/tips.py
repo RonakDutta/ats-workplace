@@ -1,6 +1,6 @@
 import re
 
-from skills import find_in_line
+from services.skills import find_in_line
 
 MAX_TIPS = 5
 LONG_RESUME_WORDS = 1100

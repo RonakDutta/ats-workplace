@@ -1,9 +1,9 @@
-from job import find_alternatives, required_years, split_requirements
-from resume import read_profile
-from scoring import combine, similarity_score, skill_score
-from skills import find_evidence, find_skills
-from summary import ai_summary, basic_summary
-from tips import find_tips
+from services.job import find_alternatives, required_years, split_requirements
+from services.resume import read_profile
+from services.scoring import combine, similarity_score, skill_score
+from services.skills import find_evidence, find_skills
+from services.summary import ai_summary, basic_summary
+from services.tips import find_tips
 
 
 def analyze(description, resume_text, api_key="", strictness=50, reader="recruiter"):

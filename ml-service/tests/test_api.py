@@ -3,8 +3,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from scoring import combine, skill_score
-import summary
+from services.scoring import combine, skill_score
+from services import summary
 
 client = TestClient(app)
 
@@ -45,6 +45,10 @@ def test_text_scores_the_same_as_its_pdf():
     [
         ({"description": "  ", "resume_text": RESUME}, "The job description is empty."),
         ({"description": JOB}, "No text could be read"),
+        ({}, "The job description is empty."),
+        ({"description": JOB, "resume_text": RESUME, "reader": "someone"}, "The reader must be"),
+        ({"description": JOB, "resume_text": RESUME, "strictness": "high"}, "The strictness must be"),
+        ({"description": JOB, "resume_text": RESUME, "strictness": "101"}, "The strictness must be"),
     ],
 )
 def test_bad_requests(data, message):
@@ -126,7 +130,6 @@ def test_wording_for_the_candidate():
     body = client.post("/api/match", data=form).json()
     assert body["ai_summary"].startswith("Your resume shows 2 of 3")
     assert "to the person who wrote this resume" in summary.build_prompt(JOB, RESUME, 80, [], [], "candidate")
-    assert client.post("/api/match", data={**form, "reader": "someone"}).status_code == 422
 
 
 def test_one_of_two_alternatives_is_enough():
@@ -135,3 +138,12 @@ def test_one_of_two_alternatives_is_enough():
     assert with_jest.json()["missing_skills"] == []
     neither = client.post("/api/match", data={"description": job, "resume_text": "Wrote React apps"})
     assert neither.json()["missing_skills"] == ["Cypress", "Jest"]
+
+
+def test_reading_needs_a_file():
+    response = client.post("/api/resume")
+    assert (response.status_code, response.json()) == (400, {"detail": "No resume was uploaded."})
+
+
+def test_health():
+    assert client.get("/health").json() == {"status": "ok"}

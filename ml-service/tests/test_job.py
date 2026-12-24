@@ -1,4 +1,4 @@
-from job import find_alternatives, required_years, split_requirements
+from services.job import find_alternatives, required_years, split_requirements
 
 
 def test_optional_section_is_nice_to_have():

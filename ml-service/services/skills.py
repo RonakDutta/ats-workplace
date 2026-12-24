@@ -1,6 +1,6 @@
 import re
 
-from skill_list import AMBIGUOUS_SKILLS, EXACT_CASE_SKILLS, SKILLS
+from services.skill_list import AMBIGUOUS_SKILLS, EXACT_CASE_SKILLS, SKILLS
 
 # An ambiguous word counts when one of these comes right after it ("Go services")...
 TECH_WORDS = (

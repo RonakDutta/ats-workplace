@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from resume import find_name, find_phone, find_years, read_pdf, read_profile
+from services.resume import find_name, find_phone, find_years, read_pdf, read_profile
 
 TODAY = date(2026, 1, 15)
 
