@@ -25,6 +25,8 @@ const mlServer = http.createServer(async (req, res) => {
         ? { detail: "No text could be read from this PDF." }
         : {
             score: ml.score,
+            skills: ["React"],
+            tips: [{ title: "Mention GraphQL", detail: "The job asks for it." }],
             matched_skills: ["React"],
             missing_skills: ["GraphQL"],
             matched_preferred: [],
@@ -67,11 +69,11 @@ export const request = async (method, path, { token, body, form } = {}) => {
 };
 
 let users = 0;
-export const createUser = async () => {
+export const createUser = async (accountType = "recruiter") => {
   users += 1;
   const email = `user${users}-${Date.now()}@example.com`;
   const { body } = await request("POST", "/auth/signup", {
-    body: { name: "Test User", email, password: "secret1" },
+    body: { name: "Test User", email, password: "secret1", account_type: accountType },
   });
   return { token: body.token, email };
 };
@@ -86,7 +88,7 @@ export const resumeForm = (roleId, ...files) => {
 };
 
 export const close = async () => {
-  await pool.query("DROP TABLE IF EXISTS candidates, roles, users");
+  await pool.query("DROP TABLE IF EXISTS jobs, resumes, candidates, roles, users");
   await pool.end();
   server.close();
   mlServer.close();

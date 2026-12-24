@@ -54,3 +54,32 @@ ALTER TABLE candidates ADD COLUMN IF NOT EXISTS scored_at TIMESTAMPTZ NOT NULL D
 
 CREATE INDEX IF NOT EXISTS roles_user_id_idx ON roles (user_id);
 CREATE INDEX IF NOT EXISTS candidates_role_id_idx ON candidates (role_id);
+
+-- Who the account is for: a recruiter, or a seeker checking their own resume.
+-- Accounts from before this column existed are recruiters.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS account_type TEXT NOT NULL DEFAULT 'recruiter';
+
+-- A job seeker's own resume. One each, replaced when they upload a new one.
+CREATE TABLE IF NOT EXISTS resumes (
+  user_id INTEGER PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+  filename TEXT NOT NULL,
+  resume_text TEXT NOT NULL,
+  skills JSONB NOT NULL,
+  profile JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Jobs a seeker checked that resume against. `result` is the full report.
+CREATE TABLE IF NOT EXISTS jobs (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  previous_score INTEGER,
+  result JSONB NOT NULL,
+  checked_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS jobs_user_id_idx ON jobs (user_id);

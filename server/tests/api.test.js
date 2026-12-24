@@ -12,7 +12,7 @@ let candidate;
 before(async () => {
   // The tables as they were before this version, with a row already in them.
   await pool.query(`
-    DROP TABLE IF EXISTS candidates, roles, users;
+    DROP TABLE IF EXISTS jobs, resumes, candidates, roles, users;
     CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, email TEXT UNIQUE, password TEXT);
     CREATE TABLE roles (id SERIAL PRIMARY KEY, title TEXT, description TEXT,
       user_id INTEGER REFERENCES users (id), created_at TIMESTAMP DEFAULT NOW());
@@ -39,10 +39,15 @@ before(async () => {
 after(close);
 
 test("signup checks its fields and login needs the right password", async () => {
-  const signup = (body) => request("POST", "/auth/signup", { body });
+  const signup = (body) =>
+    request("POST", "/auth/signup", { body: { account_type: "recruiter", ...body } });
   assert.equal((await signup({ name: "A", email: "nope", password: "secret1" })).status, 400);
   assert.equal((await signup({ name: "A", email: "a@example.com", password: "123" })).status, 400);
   assert.equal((await signup({})).status, 400);
+  assert.equal(
+    (await signup({ name: "A", email: "a@example.com", password: "secret1", account_type: "admin" })).status,
+    400,
+  );
   assert.equal(
     (await signup({ name: "A", email: owner.email.toUpperCase(), password: "secret1" })).body.error,
     "User already exists.",
@@ -57,7 +62,7 @@ test("signup checks its fields and login needs the right password", async () => 
 });
 
 test("every other route needs a valid token", async () => {
-  for (const path of ["/roles", "/candidates", "/metrics"]) {
+  for (const path of ["/roles", "/candidates", "/metrics", "/jobs", "/resume"]) {
     assert.equal((await request("GET", path)).status, 401);
   }
   assert.equal((await request("POST", "/analyze", { form: resumeForm(role.id, ["a.pdf"]) })).status, 401);
