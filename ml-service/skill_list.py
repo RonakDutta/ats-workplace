@@ -15,6 +15,9 @@ FRONTEND = {
     "jquery": "jQuery",
     "webpack": "Webpack", "vite": "Vite",
     "redux": "Redux",
+    "three.js": "Three.js", "threejs": "Three.js",
+    "storybook": "Storybook",
+    "material ui": "Material UI", "mui": "Material UI",
 }
 
 LANGUAGES = {
@@ -34,6 +37,11 @@ LANGUAGES = {
     "perl": "Perl",
     "bash": "Bash", "shell scripting": "Bash",
     "dart": "Dart",
+    "elixir": "Elixir",
+    "haskell": "Haskell",
+    "objective-c": "Objective-C",
+    "powershell": "PowerShell",
+    "solidity": "Solidity",
 }
 
 BACKEND = {
@@ -50,6 +58,13 @@ BACKEND = {
     "graphql": "GraphQL",
     "rest api": "REST APIs", "rest apis": "REST APIs", "restful": "REST APIs",
     "grpc": "gRPC",
+    "websocket": "WebSockets", "websockets": "WebSockets",
+    "rabbitmq": "RabbitMQ",
+    "celery": "Celery",
+    "prisma": "Prisma",
+    "hibernate": "Hibernate",
+    "oauth": "OAuth", "oauth2": "OAuth",
+    "jwt": "JWT",
 }
 
 DATABASES = {
@@ -67,6 +82,12 @@ DATABASES = {
     "neo4j": "Neo4j",
     "sql": "SQL",
     "nosql": "NoSQL",
+    "supabase": "Supabase",
+    "mariadb": "MariaDB",
+    "snowflake": "Snowflake",
+    "bigquery": "BigQuery",
+    "redshift": "Redshift",
+    "databricks": "Databricks",
 }
 
 CLOUD_AND_DEVOPS = {
@@ -84,6 +105,15 @@ CLOUD_AND_DEVOPS = {
     "nginx": "Nginx",
     "linux": "Linux",
     "ci/cd": "CI/CD", "ci cd": "CI/CD",
+    "aws lambda": "AWS Lambda",
+    "cloudformation": "CloudFormation",
+    "cloudflare": "Cloudflare",
+    "vercel": "Vercel",
+    "argocd": "Argo CD", "argo cd": "Argo CD",
+    "prometheus": "Prometheus",
+    "grafana": "Grafana",
+    "datadog": "Datadog",
+    "splunk": "Splunk",
 }
 
 ML_AND_AI = {
@@ -112,6 +142,13 @@ ML_AND_AI = {
     "hadoop": "Hadoop",
     "mlflow": "MLflow",
     "dvc": "DVC",
+    "generative ai": "Generative AI", "gen ai": "Generative AI", "genai": "Generative AI",
+    "prompt engineering": "Prompt Engineering",
+    "llamaindex": "LlamaIndex",
+    "opencv": "OpenCV",
+    "reinforcement learning": "Reinforcement Learning",
+    "statistics": "Statistics",
+    "a/b testing": "A/B Testing", "ab testing": "A/B Testing",
 }
 
 DATA_AND_ANALYTICS = {
@@ -121,6 +158,12 @@ DATA_AND_ANALYTICS = {
     "dbt": "dbt",
     "airflow": "Apache Airflow", "apache airflow": "Apache Airflow",
     "kafka": "Apache Kafka", "apache kafka": "Apache Kafka",
+    "etl": "ETL", "elt": "ETL",
+    "data warehouse": "Data Warehousing", "data warehousing": "Data Warehousing",
+    "data visualization": "Data Visualization", "data visualisation": "Data Visualization",
+    "google analytics": "Google Analytics",
+    "google sheets": "Google Sheets",
+    "microsoft excel": "Excel", "ms excel": "Excel",
 }
 
 TOOLS = {
@@ -139,6 +182,14 @@ TOOLS = {
     "jest": "Jest",
     "cypress": "Cypress",
     "playwright": "Playwright",
+    "selenium": "Selenium",
+    "pytest": "Pytest",
+    "junit": "JUnit",
+    "postman": "Postman",
+    "swagger": "OpenAPI", "openapi": "OpenAPI",
+    "confluence": "Confluence",
+    "kanban": "Kanban",
+    "unit testing": "Unit Testing", "unit tests": "Unit Testing",
 }
 
 MOBILE = {
@@ -146,6 +197,51 @@ MOBILE = {
     "flutter": "Flutter",
     "android": "Android",
     "ios": "iOS",
+    "swiftui": "SwiftUI",
+    "jetpack compose": "Jetpack Compose",
+    "expo": "Expo",
+}
+
+BUSINESS = {
+    "salesforce": "Salesforce",
+    "hubspot": "HubSpot",
+    "crm": "CRM",
+    "sap": "SAP",
+    "seo": "SEO",
+    "sem": "SEM",
+    "google ads": "Google Ads",
+    "content marketing": "Content Marketing",
+    "email marketing": "Email Marketing",
+    "social media": "Social Media",
+    "copywriting": "Copywriting",
+    "product management": "Product Management",
+    "project management": "Project Management",
+    "stakeholder management": "Stakeholder Management",
+    "account management": "Account Management",
+    "business development": "Business Development",
+    "financial modeling": "Financial Modeling", "financial modelling": "Financial Modeling",
+    "forecasting": "Forecasting",
+    "budgeting": "Budgeting",
+    "accounts payable": "Accounts Payable",
+    "accounts receivable": "Accounts Receivable",
+    "payroll": "Payroll",
+    "quickbooks": "QuickBooks",
+    "recruiting": "Recruiting", "talent acquisition": "Recruiting",
+    "customer support": "Customer Support",
+    "customer success": "Customer Success",
+}
+
+DESIGN = {
+    "ux": "UX Design", "ux design": "UX Design", "user experience": "UX Design",
+    "ui design": "UI Design", "ui/ux": "UX Design",
+    "user research": "User Research",
+    "wireframing": "Wireframing", "wireframes": "Wireframing",
+    "prototyping": "Prototyping",
+    "design system": "Design Systems", "design systems": "Design Systems",
+    "accessibility": "Accessibility", "wcag": "Accessibility",
+    "photoshop": "Photoshop",
+    "illustrator": "Illustrator",
+    "after effects": "After Effects",
 }
 
 SKILLS = {
@@ -158,9 +254,21 @@ SKILLS = {
     **DATA_AND_ANALYTICS,
     **TOOLS,
     **MOBILE,
+    **BUSINESS,
+    **DESIGN,
 }
 
+# Only counted when written exactly like this.
 EXACT_CASE_SKILLS = {
+    "AI": "Artificial Intelligence",
+    "ML": "Machine Learning",
+    "DL": "Deep Learning",
+    "TF": "TensorFlow",
+}
+
+# Skills that are also ordinary words or letters ("Series C", "Spring 2024").
+# skills.py only counts these when the words around them look technical.
+AMBIGUOUS_SKILLS = {
     "Go": "Go",
     "R": "R",
     "C": "C",
@@ -173,9 +281,4 @@ EXACT_CASE_SKILLS = {
     "Helm": "Helm",
     "Oracle": "Oracle DB",
     "Elastic": "Elasticsearch",
-    "AI": "Artificial Intelligence",
-    "ML": "Machine Learning",
-    "DL": "Deep Learning",
-    "TF": "TensorFlow",
-    "PySpark": "Apache Spark",
 }
