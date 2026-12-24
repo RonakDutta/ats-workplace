@@ -70,20 +70,21 @@ def ai_summary(api_key, job, resume, score, matched, missing):
     return ""
 
 
-def basic_summary(score, matched, missing):
-    if not matched and not missing:
-        return f"Scored {score}% on overall similarity to the job description. No specific required skills were detected in it."
+def name_some(skills, limit=3):
+    """Up to three skills in words, such as: React, Jest and 2 more."""
+    shown = skills[:limit]
+    if len(skills) > limit:
+        return f"{', '.join(shown)} and {len(skills) - limit} more"
+    return " and ".join(filter(None, [", ".join(shown[:-1]), shown[-1]]))
 
+
+def basic_summary(matched, missing):
+    """What to say without Gemini."""
     total = len(matched) + len(missing)
-    summary = ""
-
-    if matched:
-        summary += f"Covers {len(matched)} of {total} required skills, including {', '.join(matched[:3])}. "
-
-    if missing:
-        others = " and others" if len(missing) > 3 else ""
-        summary += f"Missing {', '.join(missing[:3])}{others}."
-    else:
-        summary += "Every required skill is present."
-
-    return summary
+    if total == 0:
+        return "The job description names no skills we know, so this score is based on overall similarity only."
+    if not missing:
+        return f"The resume shows every required skill: {name_some(matched)}."
+    if not matched:
+        return f"None of the {total} required skills were found: {name_some(missing)}."
+    return f"The resume shows {len(matched)} of {total} required skills: {name_some(matched)}. Not found: {name_some(missing)}."

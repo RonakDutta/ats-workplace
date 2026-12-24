@@ -32,7 +32,7 @@ def analyze(description, resume_text, api_key="", strictness=50):
         "evidence": find_evidence(resume_text, matched + matched_preferred),
         "profile": read_profile(resume_text),
         "required_years": required_years(description),
-        "ai_summary": summary or basic_summary(score, matched, missing),
+        "ai_summary": summary or basic_summary(matched, missing),
         "summary_source": "ai" if summary else "basic",
         "breakdown": {
             "keyword_score": round(skills),

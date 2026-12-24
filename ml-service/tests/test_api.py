@@ -103,3 +103,9 @@ def test_gemini_failures(monkeypatch, results, expected, calls):
     monkeypatch.setattr(summary.time, "sleep", lambda seconds: None)
     assert summary.ai_summary("key", JOB, RESUME, 80, ["React"], []) == expected
     assert len(fake.asked) == calls
+
+
+def test_basic_summary():
+    assert summary.basic_summary(["A"], []) == "The resume shows every required skill: A."
+    assert summary.basic_summary(["A", "B"], ["C"]) == "The resume shows 2 of 3 required skills: A and B. Not found: C."
+    assert "C, D, E and 1 more" in summary.basic_summary([], ["C", "D", "E", "F"])
