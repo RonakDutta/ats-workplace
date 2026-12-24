@@ -17,6 +17,9 @@ ENV HOME=/home/user \
 
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
 
+# The model is in the image now, so starting up should not wait for Hugging Face.
+ENV HF_HUB_OFFLINE=1
+
 WORKDIR $HOME/app
 COPY --chown=user . $HOME/app
 

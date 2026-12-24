@@ -1,61 +1,65 @@
 import React from "react";
-import { FileText, X } from "lucide-react";
+import { X } from "lucide-react";
 import Button from "./ui/Button";
 import { cn } from "../lib/cn";
 import { formatSize } from "../lib/format";
 
-/** Files waiting to be analysed, as a bordered list with per-row removal. */
-export default function FileQueue({ files, onRemove, disabled }) {
-  if (files.length === 0) return null;
-
+/** Files waiting to be scored. `problems` holds the reason for any that failed. */
+export default function FileQueue({ files, problems = [], onRemove, disabled }) {
   return (
-    <ul className="border border-line rounded-lg divide-y divide-line-soft bg-surface shadow-xs overflow-hidden">
-      {files.map((file) => (
-        <li key={file.name} className="flex items-center gap-3 h-11 pl-3 pr-1.5">
-          <span className="size-7 rounded-md bg-recessed flex items-center justify-center shrink-0"><FileText className="size-3.5 text-faint" /></span>
-          <span className="t-sm truncate flex-1 min-w-0">{file.name}</span>
-          <span className="t-sm text-faint tnum shrink-0">
-            {formatSize(file.size)}
-          </span>
-          <button
-            type="button"
-            onClick={() => onRemove(file)}
-            disabled={disabled}
-            aria-label={`Remove ${file.name}`}
-            className="size-7.5 rounded-md flex items-center justify-center text-faint hover:text-bad hover:bg-bad-soft disabled:opacity-40"
-          >
-            <X className="size-3.5" />
-          </button>
-        </li>
-      ))}
+    <ul className="divide-y divide-line border-y border-line">
+      {files.map((file) => {
+        const problem = problems.find(({ name }) => name === file.name);
+        return (
+          <li key={file.name} className="flex items-center gap-3 min-h-12 py-2 text-[15px]">
+            <div className="flex-1 min-w-0">
+              <p className="truncate">{file.name}</p>
+              {problem && <p className="text-[14px] text-danger">{problem.reason}</p>}
+            </div>
+            <span className="text-faint tabular-nums shrink-0">{formatSize(file.size)}</span>
+            <button
+              type="button"
+              onClick={() => onRemove(file)}
+              disabled={disabled}
+              aria-label={`Remove ${file.name}`}
+              className="size-8 rounded-lg flex items-center justify-center text-faint hover:text-danger hover:bg-danger-soft disabled:opacity-40"
+            >
+              <X className="size-4" />
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-/** Dashed drop target with a browse button, used above a FileQueue. */
 export function DropArea({ isDragActive, onBrowse, disabled }) {
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-4 border border-dashed rounded-xl transition-colors",
-        isDragActive ? "border-accent bg-accent-soft" : "border-line-strong bg-sunken",
+        "flex flex-wrap items-center justify-between gap-4 px-5 py-5 rounded-2xl border border-dashed",
+        isDragActive ? "border-accent bg-accent-soft" : "border-line-strong",
       )}
     >
       <div>
-        <p className="text-[14px] font-medium">
-          {isDragActive ? "Release to add these files" : "Drag PDF resumes here"}
-        </p>
-        <p className="t-sm text-faint mt-0.5">PDF only, up to 10 MB each.</p>
+        <p className="font-medium">{isDragActive ? "Let go to add them" : "Drop resumes here"}</p>
+        <p className="text-[14px] text-faint">PDF, up to 10 MB each</p>
       </div>
-      <Button
-        type="button"
-        size="sm"
-        onClick={onBrowse}
-        disabled={disabled}
-        className="self-start sm:self-auto"
-      >
-        Browse files
+      <Button onClick={onBrowse} disabled={disabled}>
+        Choose files
       </Button>
+    </div>
+  );
+}
+
+/** Covers the page while files are dragged over it. */
+export function DropOverlay({ visible }) {
+  if (!visible) return null;
+  return (
+    <div className="fixed inset-0 z-40 bg-scrim flex items-center justify-center p-6 pointer-events-none">
+      <p className="bg-sheet shadow-float rounded-3xl px-10 py-8 text-[22px] font-semibold">
+        Let go to add these resumes
+      </p>
     </div>
   );
 }

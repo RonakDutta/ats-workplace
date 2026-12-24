@@ -1,41 +1,51 @@
 import React from "react";
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import MainLayout from "./layouts/MainLayout";
-import OverviewView from "./pages/OverviewView";
-import NewRoleView from "./pages/NewRoleView";
-import RoleWorkspace from "./pages/RoleWorkspace";
-import CandidatesView from "./pages/CandidatesView";
-import SettingsView from "./pages/SettingsView";
-import MetricsView from "./pages/MetricsView";
-import AuthView from "./pages/AuthView";
+import AuthPage from "./pages/AuthPage";
+import CandidatePage from "./pages/CandidatePage";
+import CandidatesPage from "./pages/CandidatesPage";
+import CheckJobPage from "./pages/CheckJobPage";
+import ComparePage from "./pages/ComparePage";
+import HomePage from "./pages/HomePage";
+import InsightsPage from "./pages/InsightsPage";
+import JobPage from "./pages/JobPage";
+import MyJobsPage from "./pages/MyJobsPage";
+import NewRolePage from "./pages/NewRolePage";
+import RolePage from "./pages/RolePage";
+import SettingsPage from "./pages/SettingsPage";
 import { ConfirmProvider } from "./components/ui/ConfirmProvider";
-import PageHeader, { Page } from "./components/PageHeader";
-import { Card } from "./components/ui/Card";
-import EmptyState from "./components/ui/EmptyState";
-import Button from "./components/ui/Button";
-import { getToken } from "./lib/session";
+import { Page, PageHeader } from "./components/Page";
+import { getAccountType, getToken } from "./lib/session";
 
-function ProtectedRoute({ children }) {
-  return getToken() ? children : <Navigate to="/auth" replace />;
+const TOAST_STYLE = {
+  background: "var(--ink)",
+  color: "var(--sheet)",
+  borderRadius: "16px",
+  fontSize: "15px",
+  maxWidth: "420px",
+};
+
+function SignedIn() {
+  return getToken() ? <Outlet /> : <Navigate to="/auth" replace />;
 }
 
-function NotFound() {
-  const navigate = useNavigate();
+/** Pages for one kind of account. Anyone else is taken to their own home page. */
+function Only({ type }) {
+  return getAccountType() === type ? <Outlet /> : <Navigate to="/" replace />;
+}
+
+function Home() {
+  return getAccountType() === "seeker" ? <MyJobsPage /> : <HomePage />;
+}
+
+function NotFoundPage() {
   return (
     <Page>
-      <PageHeader crumbs={[{ label: "Overview", to: "/" }, { label: "Not found" }]} title="Page not found" />
-      <Card>
-        <EmptyState
-          title="This page does not exist"
-          description="The link may be out of date, or the role it pointed to was deleted."
-          action={
-            <Button variant="primary" onClick={() => navigate("/")}>
-              Back to overview
-            </Button>
-          }
-        />
-      </Card>
+      <PageHeader title="Page not found" intro="The link may be old, or what it pointed to was deleted." />
+      <Link to="/" className="link ml-2">
+        Go to the home page
+      </Link>
     </Page>
   );
 }
@@ -44,46 +54,28 @@ export default function App() {
   return (
     <BrowserRouter>
       <ConfirmProvider>
-        <Toaster
-          position="bottom-right"
-          gutter={8}
-          toastOptions={{
-            duration: 3500,
-            style: {
-              background: "var(--overlay)",
-              color: "var(--ink)",
-              border: "1px solid var(--line)",
-              boxShadow: "var(--shadow-lg)",
-              borderRadius: "6px",
-              fontSize: "13px",
-              fontWeight: 500,
-              padding: "8px 12px",
-              maxWidth: "360px",
-            },
-            success: { iconTheme: { primary: "var(--good)", secondary: "var(--surface)" } },
-            error: { iconTheme: { primary: "var(--bad)", secondary: "var(--surface)" } },
-            loading: { iconTheme: { primary: "var(--faint)", secondary: "var(--surface)" } },
-          }}
-        />
-
+        <Toaster position="bottom-center" toastOptions={{ duration: 4000, style: TOAST_STYLE }} />
         <Routes>
-          <Route path="/auth" element={<AuthView />} />
-
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <MainLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<OverviewView />} />
-            <Route path="new" element={<NewRoleView />} />
-            <Route path="role/:roleId" element={<RoleWorkspace />} />
-            <Route path="candidates" element={<CandidatesView />} />
-            <Route path="settings" element={<SettingsView />} />
-            <Route path="metrics" element={<MetricsView />} />
-            <Route path="*" element={<NotFound />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route element={<SignedIn />}>
+            <Route element={<MainLayout />}>
+              <Route index element={<Home />} />
+              <Route element={<Only type="recruiter" />}>
+                <Route path="new" element={<NewRolePage />} />
+                <Route path="role/:roleId" element={<RolePage />} />
+                <Route path="role/:roleId/compare" element={<ComparePage />} />
+                <Route path="role/:roleId/candidate/:candidateId" element={<CandidatePage />} />
+                <Route path="candidates" element={<CandidatesPage />} />
+                <Route path="insights" element={<InsightsPage />} />
+                <Route path="metrics" element={<Navigate to="/insights" replace />} />
+              </Route>
+              <Route element={<Only type="seeker" />}>
+                <Route path="check" element={<CheckJobPage />} />
+                <Route path="job/:jobId" element={<JobPage />} />
+              </Route>
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
           </Route>
         </Routes>
       </ConfirmProvider>

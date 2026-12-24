@@ -65,7 +65,7 @@ export default function Modal({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-6">
+    <div className="fixed inset-0 z-60 flex items-end sm:items-center justify-center p-0 sm:p-6">
       <div
         className="absolute inset-0 bg-scrim"
         onClick={onClose}
@@ -79,8 +79,8 @@ export default function Modal({
         aria-describedby={describedBy}
         tabIndex={-1}
         className={cn(
-          "relative w-full sm:max-w-110 bg-surface border border-line",
-          "rounded-t-xl sm:rounded-xl shadow-lg focus:outline-none",
+          "relative w-full sm:max-w-110 bg-sheet",
+          "rounded-t-3xl sm:rounded-3xl shadow-float focus:outline-none",
           className,
         )}
       >

@@ -1,11 +1,13 @@
 {
-  "name": "server",
+  "name": "ats-workplace-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "API for ATS Workplace",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "migrate": "node db/migrate.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "type": "module",
   "keywords": [],

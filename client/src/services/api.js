@@ -39,35 +39,56 @@ const data = (request) => request.then((response) => response.data);
 export const loginUser = (email, password) =>
   data(api.post("/auth/login", { email, password }));
 
-export const signupUser = (name, email, password) =>
-  data(api.post("/auth/signup", { name, email, password }));
+export const signupUser = (name, email, password, accountType) =>
+  data(api.post("/auth/signup", { name, email, password, account_type: accountType }));
+
+export const changeAccountType = (accountType) =>
+  data(api.patch("/account", { account_type: accountType }));
 
 // Roles
 export const getAllRoles = () => data(api.get("/roles"));
 export const getRoleById = (id) => data(api.get(`/roles/${id}`));
-export const createRole = (title, description) =>
-  data(api.post("/roles", { title, description }));
-export const updateRole = (id, title, description) =>
-  data(api.put(`/roles/${id}`, { title, description }));
-export const deleteRoleById = (id) => data(api.delete(`/roles/${id}`));
+export const createRole = (role) => data(api.post("/roles", role));
+export const updateRole = (id, role) => data(api.put(`/roles/${id}`, role));
+export const deleteRole = (id) => data(api.delete(`/roles/${id}`));
 
 // Candidates
-export const fetchAllCandidates = () => data(api.get("/roles/candidates/all"));
-export const deleteCandidateById = (id) =>
-  data(api.delete(`/roles/candidate/${id}`));
+export const getAllCandidates = () => data(api.get("/candidates"));
+export const updateCandidate = (id, changes) => data(api.patch(`/candidates/${id}`, changes));
+export const deleteCandidate = (id) => data(api.delete(`/candidates/${id}`));
 
-// Insights
-export const fetchSystemMetrics = () => data(api.get("/roles/metrics/dashboard"));
+/** Scores a saved resume again. `options` holds the API key and strictness. */
+export const rescoreCandidate = (id, options) => data(api.post(`/candidates/${id}/rescore`, options));
 
-/** Scores one resume against a role and returns the saved candidate rows. */
-export async function analyzeResume({ description, file, roleId, apiKey, strictness }) {
+/** Scores one PDF and returns `{ candidates, failed }`. */
+export const analyzeResume = (roleId, file, { apiKey, strictness }) => {
   const form = new FormData();
-  form.append("description", description);
   form.append("roleId", roleId);
   form.append("apiKey", apiKey);
   form.append("strictness", strictness);
   form.append("candidates", file);
+  return data(api.post("/analyze", form));
+};
 
-  const rows = await data(api.post("/analyze", form));
-  return Array.isArray(rows) ? rows : [];
-}
+// Insights
+export const getMetrics = () => data(api.get("/metrics"));
+
+// A job seeker's own resume, and the jobs it was checked against
+export const getResume = () => data(api.get("/resume"));
+export const deleteResume = () => data(api.delete("/resume"));
+export const uploadResume = (file) => {
+  const form = new FormData();
+  form.append("resume", file);
+  return data(api.put("/resume", form));
+};
+
+export const getAllJobs = () => data(api.get("/jobs"));
+export const getJobById = (id) => data(api.get(`/jobs/${id}`));
+export const createJob = (job, options) => data(api.post("/jobs", { ...job, ...options }));
+export const updateJob = (id, job, options) => data(api.put(`/jobs/${id}`, { ...job, ...options }));
+export const recheckJob = (id, options) => data(api.post(`/jobs/${id}/recheck`, options));
+export const deleteJob = (id) => data(api.delete(`/jobs/${id}`));
+
+/** The message the server sent, or a general one when it could not be reached. */
+export const errorMessage = (error) =>
+  error.response?.data?.error ?? "The server could not be reached. Try again in a minute.";

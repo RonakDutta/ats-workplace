@@ -1,19 +1,22 @@
 import React from "react";
-import { cn } from "../../lib/cn";
+import Button from "./Button";
 
-export default function EmptyState({ icon: Icon, title, description, action, className }) {
+export default function EmptyState({ title, description, action }) {
   return (
-    <div className={cn("px-5 py-14 text-center", className)}>
-      {Icon && (
-        <div className="size-10 mx-auto mb-4 rounded-xl bg-recessed border border-line-soft flex items-center justify-center">
-          <Icon className="size-5 text-faint" />
-        </div>
-      )}
-      <p className="text-[15px] font-semibold text-ink">{title}</p>
-      {description && (
-        <p className="t-sm text-faint mt-1 max-w-sm mx-auto">{description}</p>
-      )}
-      {action && <div className="mt-4 flex justify-center">{action}</div>}
+    <div className="py-10">
+      <p className="text-[20px] font-semibold">{title}</p>
+      {description && <p className="mt-1.5 text-muted max-w-[52ch]">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
+  );
+}
+
+export function LoadError({ what, onRetry }) {
+  return (
+    <EmptyState
+      title={`Could not load ${what}`}
+      description="The server may be waking up, which can take up to a minute."
+      action={<Button onClick={onRetry}>Try again</Button>}
+    />
   );
 }

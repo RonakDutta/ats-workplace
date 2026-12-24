@@ -1,23 +1,15 @@
-import pkg from "pg";
-import dotenv from "dotenv";
+import pg from "pg";
+import { DATABASE_URL } from "./env.js";
 
-dotenv.config();
-const { Pool } = pkg;
+const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(DATABASE_URL);
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false,
-  },
+const pool = new pg.Pool({
+  connectionString: DATABASE_URL,
+  // Hosted databases need SSL, a local one usually does not support it.
+  ssl: isLocal ? false : { rejectUnauthorized: false },
 });
 
-pool.connect((err, client, release) => {
-  if (err) {
-    console.error("Database connection error:", err.stack);
-  } else {
-    console.log("Connected to PostgreSQL Database!");
-    release();
-  }
-});
+// Without this, a dropped idle connection would crash the server.
+pool.on("error", (error) => console.error("Database connection error:", error.message));
 
 export default pool;
