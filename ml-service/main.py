@@ -1,18 +1,10 @@
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
 
 from matcher import read_pdf, similarity_score
 from skills import find_skills
 from summary import ai_summary, basic_summary
 
 app = FastAPI()
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
 @app.post("/api/match")
