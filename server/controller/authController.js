@@ -1,66 +1,48 @@
-import pool from "../config/db.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
+import pool from "../config/db.js";
+import { JWT_SECRET } from "../config/env.js";
+import { HttpError } from "../middleware/errorMiddleware.js";
 
-dotenv.config();
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD = 6;
 
-const JWT_SECRET = process.env.JWT_SECRET;
+const asText = (value) => (typeof value === "string" ? value : "");
+const cleanEmail = (email) => asText(email).trim().toLowerCase();
+
+const findUser = async (email) => {
+  const result = await pool.query("SELECT * FROM users WHERE LOWER(email) = $1", [email]);
+  return result.rows[0];
+};
+
+const sendSession = (res, status, { id, name, email }) => {
+  const token = jwt.sign({ id }, JWT_SECRET, { expiresIn: "1d" });
+  res.status(status).json({ token, user: { id, name, email } });
+};
 
 export const signup = async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-    const cleanEmail = email?.trim().toLowerCase();
+  const name = asText(req.body?.name).trim();
+  const email = cleanEmail(req.body?.email);
+  const password = asText(req.body?.password);
 
-    const userCheck = await pool.query(
-      "SELECT * FROM users WHERE LOWER(email) = LOWER($1)",
-      [cleanEmail],
-    );
-    if (userCheck.rows.length > 0)
-      return res.status(400).json({ error: "User already exists." });
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    const newUser = await pool.query(
-      "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email",
-      [name?.trim(), cleanEmail, hashedPassword],
-    );
-
-    const token = jwt.sign({ id: newUser.rows[0].id }, JWT_SECRET, {
-      expiresIn: "1d",
-    });
-    res.status(201).json({ token, user: newUser.rows[0] });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Server error during signup." });
+  if (!name) throw new HttpError(400, "Please enter your name.");
+  if (!EMAIL.test(email)) throw new HttpError(400, "Please enter a valid email address.");
+  if (password.length < MIN_PASSWORD) {
+    throw new HttpError(400, `Use a password of at least ${MIN_PASSWORD} characters.`);
   }
+  if (await findUser(email)) throw new HttpError(400, "User already exists.");
+
+  const newUser = await pool.query(
+    "INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING *",
+    [name, email, await bcrypt.hash(password, 10)],
+  );
+  sendSession(res, 201, newUser.rows[0]);
 };
 
 export const login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const cleanEmail = email?.trim().toLowerCase();
+  const user = await findUser(cleanEmail(req.body?.email));
+  const valid = user && (await bcrypt.compare(asText(req.body?.password), user.password));
 
-    const userResult = await pool.query(
-      "SELECT * FROM users WHERE LOWER(email) = LOWER($1)",
-      [cleanEmail],
-    );
-    if (userResult.rows.length === 0)
-      return res.status(400).json({ error: "Invalid credentials." });
-    const user = userResult.rows[0];
-
-    const validPassword = await bcrypt.compare(password, user.password);
-    if (!validPassword)
-      return res.status(400).json({ error: "Invalid credentials." });
-
-    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: "1d" });
-    res.status(200).json({
-      token,
-      user: { id: user.id, name: user.name, email: user.email },
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Server error during login." });
-  }
+  if (!valid) throw new HttpError(400, "Invalid credentials.");
+  sendSession(res, 200, user);
 };
