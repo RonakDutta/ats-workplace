@@ -1,10 +1,10 @@
 import React from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Check, Minus } from "lucide-react";
-import { Page, Sheet, SheetHeader } from "../components/Sheet";
-import Score from "../components/Score";
-import { LoadError } from "../components/ui/EmptyState";
-import { SkeletonRows } from "../components/ui/Skeleton";
+import Card from "../components/Card";
+import { Page, PageHeader } from "../components/Page";
+import PageStatus from "../components/PageStatus";
+import ScoreRing from "../components/ScoreRing";
 import { StatusMenu } from "../features/candidates/StatusPicker";
 import useStatusChange from "../features/candidates/useStatusChange";
 import useLoad from "../hooks/useLoad";
@@ -31,7 +31,8 @@ export default function ComparePage() {
   if (!data) {
     return (
       <Page>
-        <Sheet>{failed ? <LoadError what="the comparison" onRetry={retry} /> : <SkeletonRows rows={6} />}</Sheet>
+        <PageHeader title="Side by side" />
+        <PageStatus failed={failed} what="the comparison" onRetry={retry} />
       </Page>
     );
   }
@@ -41,13 +42,13 @@ export default function ComparePage() {
 
   return (
     <Page>
-      <Sheet>
-        <SheetHeader
-          back={{ to: `/role/${roleId}`, label: data.role.title }}
-          title="Side by side"
-          intro={people.length < 2 && "Pick at least two people on the role page to compare them."}
-        />
-        {people.length > 1 && (
+      <PageHeader
+        back={{ to: `/role/${roleId}`, label: data.role.title }}
+        title="Side by side"
+        intro={people.length < 2 && "Pick at least two people on the role page to compare them."}
+      />
+      {people.length > 1 && (
+        <Card>
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[36rem] table-fixed text-left align-top">
               <thead>
@@ -63,7 +64,7 @@ export default function ComparePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                <Row label="Match" people={people} render={(person) => <Score score={person.score} />} />
+                <Row label="Match" people={people} render={(person) => <ScoreRing score={person.score} />} />
                 <Row
                   label="Decision"
                   people={people}
@@ -84,8 +85,8 @@ export default function ComparePage() {
               </tbody>
             </table>
           </div>
-        )}
-      </Sheet>
+        </Card>
+      )}
     </Page>
   );
 }

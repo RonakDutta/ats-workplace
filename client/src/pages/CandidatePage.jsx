@@ -1,22 +1,24 @@
 import React from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ChevronLeft, ChevronRight, Printer, Trash2 } from "lucide-react";
-import { Page, Section, Sheet, SheetHeader } from "../components/Sheet";
-import Score from "../components/Score";
+import Card from "../components/Card";
+import { Columns, Page, PageHeader } from "../components/Page";
+import PageStatus from "../components/PageStatus";
+import ScoreSummary from "../components/ScoreSummary";
 import Button, { ButtonLink } from "../components/ui/Button";
-import EmptyState, { LoadError } from "../components/ui/EmptyState";
-import { SkeletonRows } from "../components/ui/Skeleton";
+import EmptyState from "../components/ui/EmptyState";
 import { useConfirm } from "../components/ui/confirm-context";
 import Evidence from "../features/candidates/Evidence";
 import Notes from "../features/candidates/Notes";
 import ScoreBreakdown from "../features/candidates/ScoreBreakdown";
+import SkillGroup from "../features/candidates/SkillGroup";
 import { StatusPicker } from "../features/candidates/StatusPicker";
 import useStatusChange from "../features/candidates/useStatusChange";
 import useLoad from "../hooks/useLoad";
 import { SORTS, candidatePath, displayName, formatYears, statusLabel } from "../lib/candidates";
-import { cn } from "../lib/cn";
-import { formatDate, plural } from "../lib/format";
+import { formatDate } from "../lib/format";
+import { tierFor } from "../lib/score";
 import { deleteCandidate, errorMessage, getRoleById, updateCandidate } from "../services/api";
 
 export default function CandidatePage() {
@@ -26,7 +28,8 @@ export default function CandidatePage() {
   if (!data) {
     return (
       <Page>
-        <Sheet>{failed ? <LoadError what="this candidate" onRetry={retry} /> : <SkeletonRows rows={6} />}</Sheet>
+        <PageHeader title="Candidate" />
+        <PageStatus failed={failed} what="this candidate" onRetry={retry} />
       </Page>
     );
   }
@@ -36,12 +39,10 @@ export default function CandidatePage() {
   if (index === -1) {
     return (
       <Page>
-        <Sheet>
+        <PageHeader back={{ to: `/role/${roleId}`, label: data.role.title }} title="Candidate" />
+        <Card>
           <EmptyState title="This candidate is gone" description="They may have been deleted." />
-          <Link to={`/role/${roleId}`} className="link">
-            Back to {data.role.title}
-          </Link>
-        </Sheet>
+        </Card>
       </Page>
     );
   }
@@ -54,8 +55,15 @@ export default function CandidatePage() {
 
   return (
     <Page>
+      <Report
+        key={candidateId}
+        role={data.role}
+        candidate={ranked[index]}
+        rank={index + 1}
+        total={ranked.length}
+        update={update}
+      />
       <Neighbours ranked={ranked} index={index} />
-      <Report key={candidateId} role={data.role} candidate={ranked[index]} rank={index + 1} total={ranked.length} update={update} />
     </Page>
   );
 }
@@ -64,9 +72,9 @@ export default function CandidatePage() {
 function Neighbours({ ranked, index }) {
   const step = (candidate, label, before, after) =>
     candidate ? (
-      <ButtonLink to={candidatePath(candidate)} size="sm" variant="ghost">
+      <ButtonLink to={candidatePath(candidate)}>
         {before}
-        {label}
+        {label}: {displayName(candidate)}
         {after}
       </ButtonLink>
     ) : (
@@ -74,7 +82,7 @@ function Neighbours({ ranked, index }) {
     );
 
   return (
-    <nav aria-label="Other candidates" className="flex justify-between px-3 sm:px-0 mb-3 print:hidden">
+    <nav aria-label="Other candidates" className="flex justify-between mt-6 print:hidden">
       {step(ranked[index - 1], "Previous", <ChevronLeft className="size-4" />)}
       {step(ranked[index + 1], "Next", null, <ChevronRight className="size-4" />)}
     </nav>
@@ -121,129 +129,106 @@ function Report({ role, candidate, rank, total, update }) {
   const known = new Set([...matched, ...missing, ...missingPreferred]);
   const others = (candidate.all_candidate_skills ?? []).filter((skill) => !known.has(skill));
 
+  const years = formatYears(candidate.years_experience);
+
   return (
-    <Sheet as="article">
-      <SheetHeader
+    <>
+      <PageHeader
         back={{ to: `/role/${role.id}`, label: role.title }}
         title={name}
         intro={<Contact candidate={candidate} role={role} />}
-        aside={<Score score={candidate.score} large />}
+        actions={
+          <>
+            <Button onClick={() => window.print()}>
+              <Printer className="size-4" />
+              Print
+            </Button>
+            <Button variant="danger" onClick={handleDelete}>
+              <Trash2 className="size-4" />
+              Delete
+            </Button>
+          </>
+        }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-7 print:hidden">
-        <StatusPicker value={candidate.status} onChange={(status) => changeStatus(candidate, status)} />
-        <Button onClick={() => window.print()}>
-          <Printer className="size-4" />
-          Print or save as PDF
-        </Button>
-      </div>
-      <p className="hidden print:block pb-3">Decision: {statusLabel(candidate.status)}</p>
+      <Columns
+        side={
+          <>
+            <Card title="Notes" hint="Only you can see these" className="print:hidden">
+              <Notes value={candidate.notes ?? ""} onSave={saveNotes} />
+            </Card>
 
-      <Section
-        title="Summary"
-        hint={candidate.summary_source === "ai" ? "Written by AI from the resume" : undefined}
-      >
-        <p className="prose-doc text-[1.2rem] leading-[1.55] print:text-[1rem]">{candidate.ai_summary}</p>
-        {candidate.is_outdated && (
-          <p className="mt-3 text-[15px] text-caution">
-            The job description has changed since this was scored. Score again from the role page.
-          </p>
-        )}
-      </Section>
-
-      <Section title="Evidence" hint="Where the resume shows each skill">
-        <Evidence skills={matched} evidence={candidate.evidence} />
-      </Section>
-
-      <Section title="Gaps" hint="Asked for but not found">
-        {missing.length === 0 && missingPreferred.length === 0 ? (
-          <p>Nothing the job asks for is missing.</p>
-        ) : (
-          <dl className="space-y-3">
-            <SkillLine label="Must have" skills={missing} />
-            <SkillLine label="Nice to have" skills={missingPreferred} />
-          </dl>
-        )}
-      </Section>
-
-      {(candidate.years_experience != null || others.length > 0) && (
-        <Section title="Background">
-          <dl className="space-y-3">
-            {candidate.years_experience != null && (
-              <Line label="Experience">
-                About {formatYears(candidate.years_experience).toLowerCase()}
-                {candidate.required_years != null && `, the job asks for ${candidate.required_years}`}
-              </Line>
+            {(years || others.length > 0) && (
+              <Card title="Background">
+                {years && (
+                  <p className="mb-5 print:mb-2">
+                    <span className="font-semibold">About {years.toLowerCase()} of experience.</span>
+                    {candidate.required_years != null && ` The job asks for ${candidate.required_years}.`}
+                  </p>
+                )}
+                <SkillGroup label="Also knows" skills={others} />
+              </Card>
             )}
-            <SkillLine label="Also knows" skills={others} />
-          </dl>
-        </Section>
-      )}
 
-      <Section title="Score" hint={`Ranked ${rank} of ${total} for this role`}>
-        {candidate.breakdown ? (
-          <ScoreBreakdown breakdown={candidate.breakdown} />
-        ) : (
-          <p className="text-muted">
-            This resume was scored by an earlier version, which did not keep the details. Upload it again to see them.
-          </p>
+            <Card title="How the score adds up" hint={`Ranked ${rank} of ${total} for this role`}>
+              {candidate.breakdown ? (
+                <ScoreBreakdown breakdown={candidate.breakdown} />
+              ) : (
+                <p className="text-muted">
+                  This resume was scored by an earlier version, which did not keep the details. Upload it again to see
+                  them.
+                </p>
+              )}
+            </Card>
+          </>
+        }
+      >
+        <ScoreSummary score={candidate.score} label={tierFor(candidate.score).label} summary={candidate.ai_summary}>
+          <div className="print:hidden">
+            <StatusPicker value={candidate.status} onChange={(status) => changeStatus(candidate, status)} />
+          </div>
+          <p className="hidden print:block">Decision: {statusLabel(candidate.status)}</p>
+          {candidate.is_outdated && (
+            <p className="mt-4 text-[15px] text-caution">
+              The job description has changed since this was scored. Score again from the role page.
+            </p>
+          )}
+        </ScoreSummary>
+
+        <Card title="Evidence" hint="Where the resume shows each skill">
+          <Evidence skills={matched} evidence={candidate.evidence} />
+        </Card>
+
+        {missing.length + missingPreferred.length > 0 && (
+          <Card title="Not found" hint="Asked for, but not on the resume">
+            <SkillGroup label="Must have" skills={missing} tone="missing" />
+            <SkillGroup label="Nice to have" skills={missingPreferred} tone="missing" />
+          </Card>
         )}
-      </Section>
 
-      <Section title="Notes" hint="Only you can see these" className={cn(!candidate.notes && "print:hidden")}>
-        <Notes value={candidate.notes ?? ""} onSave={saveNotes} />
-      </Section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-[14px] text-faint print:pt-3">
-        <p className="break-all">
+        <p className="px-2 text-[14px] text-faint break-all">
           {candidate.filename}, added {formatDate(candidate.created_at)}
         </p>
-        <Button size="sm" variant="danger" onClick={handleDelete} className="print:hidden">
-          <Trash2 className="size-4" />
-          Delete candidate
-        </Button>
-      </div>
-    </Sheet>
+      </Columns>
+    </>
   );
 }
 
 function Contact({ candidate, role }) {
   const { email, phone } = candidate;
   return (
-    <>
-      <p>For {role.title}</p>
-      {(email || phone) && (
-        <p className="flex flex-wrap gap-x-5 text-[16px]">
-          {email && (
-            <a href={`mailto:${email}`} className="link break-all">
-              {email}
-            </a>
-          )}
-          {phone && (
-            <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="link">
-              {phone}
-            </a>
-          )}
-        </p>
+    <p className="flex flex-wrap gap-x-5 gap-y-1">
+      <span>For {role.title}</span>
+      {email && (
+        <a href={`mailto:${email}`} className="link break-all">
+          {email}
+        </a>
       )}
-    </>
-  );
-}
-
-function Line({ label, children }) {
-  return (
-    <div className="grid gap-x-6 sm:grid-cols-[9rem_minmax(0,1fr)]">
-      <dt className="text-faint">{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
-function SkillLine({ label, skills }) {
-  if (skills.length === 0) return null;
-  return (
-    <Line label={label}>
-      <span title={plural(skills.length, "skill")}>{skills.join(", ")}</span>
-    </Line>
+      {phone && (
+        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="link">
+          {phone}
+        </a>
+      )}
+    </p>
   );
 }

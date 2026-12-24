@@ -15,7 +15,7 @@ import NewRolePage from "./pages/NewRolePage";
 import RolePage from "./pages/RolePage";
 import SettingsPage from "./pages/SettingsPage";
 import { ConfirmProvider } from "./components/ui/ConfirmProvider";
-import { Page, Sheet, SheetHeader } from "./components/Sheet";
+import { Page, PageHeader } from "./components/Page";
 import { getAccountType, getToken } from "./lib/session";
 
 const TOAST_STYLE = {
@@ -42,12 +42,10 @@ function Home() {
 function NotFoundPage() {
   return (
     <Page>
-      <Sheet>
-        <SheetHeader title="Page not found" intro="The link may be old, or what it pointed to was deleted." />
-        <Link to="/" className="link">
-          Go to the home page
-        </Link>
-      </Sheet>
+      <PageHeader title="Page not found" intro="The link may be old, or what it pointed to was deleted." />
+      <Link to="/" className="link ml-2">
+        Go to the home page
+      </Link>
     </Page>
   );
 }

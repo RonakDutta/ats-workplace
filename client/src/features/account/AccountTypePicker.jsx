@@ -7,9 +7,9 @@ const TYPES = [
   { value: "recruiter", label: "I'm hiring", detail: "Rank resumes for a role", icon: Users },
 ];
 
-export default function AccountTypePicker({ value, onChange, disabled }) {
+export default function AccountTypePicker({ value, onChange, disabled, stacked }) {
   return (
-    <fieldset disabled={disabled} className="grid gap-3 sm:grid-cols-2">
+    <fieldset disabled={disabled} className={cn("grid gap-3", !stacked && "sm:grid-cols-2")}>
       <legend className="sr-only">What will you use this for?</legend>
       {TYPES.map(({ value: type, label, detail, icon: Icon }) => (
         <label

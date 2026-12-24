@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Page, Sheet, SheetHeader } from "../components/Sheet";
-import EmptyState, { LoadError } from "../components/ui/EmptyState";
+import Card from "../components/Card";
+import { Page, PageHeader } from "../components/Page";
+import PageStatus from "../components/PageStatus";
+import EmptyState from "../components/ui/EmptyState";
 import { SearchInput, Select } from "../components/ui/Field";
-import { SkeletonRows } from "../components/ui/Skeleton";
-import CandidateTable from "../features/candidates/CandidateTable";
+import CandidateList from "../features/candidates/CandidateList";
 import useStatusChange from "../features/candidates/useStatusChange";
 import useLoad from "../hooks/useLoad";
 import { SORTS, STATUSES, filterCandidates } from "../lib/candidates";
@@ -27,45 +28,44 @@ export default function CandidatesPage() {
 
   return (
     <Page>
-      <Sheet>
-        <SheetHeader title="Candidates" intro="Everyone you have scored, across all roles." />
+      <PageHeader title="Candidates" intro="Everyone you have scored, across all roles." />
+      {!candidates ? (
+        <PageStatus failed={failed} what="your candidates" onRetry={retry} />
+      ) : (
+        <Card>
+          {candidates.length === 0 ? (
+            <EmptyState title="No candidates yet" description="Add resumes to a role and they will be listed here." />
+          ) : (
+            <>
+              <div className="flex flex-col sm:flex-row gap-2 mb-6">
+                <SearchInput
+                  label="Search by name, role or skill"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  className="flex-1"
+                />
+                <FilterSelect
+                  label="Decision"
+                  all="Any decision"
+                  value={status}
+                  onChange={(value) => setParams(value === "all" ? {} : { status: value }, { replace: true })}
+                  options={STATUSES}
+                />
+                <FilterSelect label="Match" all="Any match" value={tier} onChange={setTier} options={SCORE_TIERS} />
+              </div>
 
-        {failed ? (
-          <LoadError what="your candidates" onRetry={retry} />
-        ) : !candidates ? (
-          <SkeletonRows rows={6} />
-        ) : candidates.length === 0 ? (
-          <EmptyState title="No candidates yet" description="Add resumes to a role and they will be listed here." />
-        ) : (
-          <>
-            <div className="flex flex-col sm:flex-row gap-2 mb-6">
-              <SearchInput
-                label="Search by name, role or skill"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                className="flex-1"
-              />
-              <FilterSelect
-                label="Decision"
-                all="Any decision"
-                value={status}
-                onChange={(value) => setParams(value === "all" ? {} : { status: value }, { replace: true })}
-                options={STATUSES}
-              />
-              <FilterSelect label="Match" all="Any match" value={tier} onChange={setTier} options={SCORE_TIERS} />
-            </div>
-
-            {visible.length > 0 ? (
-              <CandidateTable candidates={visible} onStatusChange={changeStatus} showRole />
-            ) : (
-              <EmptyState title="No one matches" description="Try a different search or filter." />
-            )}
-            <p className="mt-5 text-[15px] text-faint" role="status">
-              Showing {visible.length} of {plural(candidates.length, "candidate")}
-            </p>
-          </>
-        )}
-      </Sheet>
+              {visible.length > 0 ? (
+                <CandidateList candidates={visible} onStatusChange={changeStatus} showRole />
+              ) : (
+                <EmptyState title="No one matches" description="Try a different search or filter." />
+              )}
+              <p className="mt-5 text-[15px] text-faint" role="status">
+                Showing {visible.length} of {plural(candidates.length, "candidate")}
+              </p>
+            </>
+          )}
+        </Card>
+      )}
     </Page>
   );
 }

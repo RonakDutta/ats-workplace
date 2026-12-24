@@ -2,12 +2,12 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { RefreshCw } from "lucide-react";
-import { Page, PageHeader } from "../components/Sheet";
+import Notice from "../components/Notice";
+import { Columns, Page, PageHeader } from "../components/Page";
 import Card from "../components/Card";
+import PageStatus from "../components/PageStatus";
 import ScoreRing from "../components/ScoreRing";
 import Button from "../components/ui/Button";
-import { LoadError } from "../components/ui/EmptyState";
-import { SkeletonRows } from "../components/ui/Skeleton";
 import CheckForm from "../features/jobs/CheckForm";
 import ResumeCard from "../features/jobs/ResumeCard";
 import ResumeDrop from "../features/jobs/ResumeDrop";
@@ -35,7 +35,7 @@ export default function MyJobsPage() {
     return (
       <Page>
         <PageHeader title={`Hi ${name}`} pageTitle="My jobs" />
-        <Card>{failed ? <LoadError what="your jobs" onRetry={retry} /> : <SkeletonRows />}</Card>
+        <PageStatus failed={failed} what="your jobs" onRetry={retry} />
       </Page>
     );
   }
@@ -62,7 +62,14 @@ export default function MyJobsPage() {
   return (
     <Page>
       <PageHeader title={headline(name, jobs)} pageTitle="My jobs" intro={introFor(jobs)} />
-      <div className="grid grid-cols-1 gap-5 items-start lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <Columns
+        side={
+          <>
+            <ResumeCard resume={resume} onSaved={reload} onDeleted={reload} />
+            {jobs.length > 1 && <Gaps jobs={jobs} />}
+          </>
+        }
+      >
         {jobs.length === 0 ? (
           <Card title="Check your first job">
             <CheckForm />
@@ -70,11 +77,7 @@ export default function MyJobsPage() {
         ) : (
           <JobList jobs={jobs} onChecked={reload} />
         )}
-        <div className="space-y-5">
-          <ResumeCard resume={resume} onSaved={reload} onDeleted={reload} />
-          {jobs.length > 1 && <Gaps jobs={jobs} />}
-        </div>
-      </div>
+      </Columns>
     </Page>
   );
 }
@@ -107,17 +110,18 @@ function JobList({ jobs, onChecked }) {
   };
 
   return (
-    <div className="space-y-5">
+    <>
       {outdated.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-7 py-4 rounded-3xl bg-accent-soft">
-          <p className="font-medium">
-            You have a newer resume. {plural(outdated.length, "score is", "scores are")} from the old one.
-          </p>
-          <Button onClick={recheckAll} loading={checking}>
-            <RefreshCw className="size-4" />
-            {checking ? "Checking" : "Check again"}
-          </Button>
-        </div>
+        <Notice
+          action={
+            <Button onClick={recheckAll} loading={checking}>
+              <RefreshCw className="size-4" />
+              {checking ? "Checking" : "Check again"}
+            </Button>
+          }
+        >
+          You have a newer resume. {plural(outdated.length, "score is", "scores are")} from the old one.
+        </Notice>
       )}
       <Card title="Your jobs" className="pb-3 sm:pb-4">
         <ul className="-mx-3 space-y-1">
@@ -126,7 +130,7 @@ function JobList({ jobs, onChecked }) {
           ))}
         </ul>
       </Card>
-    </div>
+    </>
   );
 }
 

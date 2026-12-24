@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast";
-import { Page, Section, Sheet, SheetHeader } from "../components/Sheet";
+import Card from "../components/Card";
+import { Columns, Page, PageHeader } from "../components/Page";
 import Button from "../components/ui/Button";
 import { Field, SecretInput } from "../components/ui/Field";
 import Segmented from "../components/ui/Segmented";
@@ -18,28 +19,33 @@ export default function SettingsPage() {
 
   return (
     <Page>
-      <Sheet>
-        <SheetHeader title="Settings" intro="Scoring, key and appearance are saved in this browser." />
-        <Section title="Scoring" hint="What matters more when a resume is scored">
+      <PageHeader title="Settings" intro="Scoring, key and appearance are saved in this browser." />
+      <Columns
+        side={
+          <>
+            <Card title="Using it for" hint="Nothing you saved is lost when you switch">
+              <AccountType />
+            </Card>
+            <Card title="Appearance">
+              <ThemeToggle />
+            </Card>
+            <Card title="Account">
+              <p className="font-semibold">{user?.name}</p>
+              <p className="text-muted break-all">{user?.email}</p>
+              <Button onClick={signOut} className="mt-5">
+                Sign out
+              </Button>
+            </Card>
+          </>
+        }
+      >
+        <Card title="Scoring" hint="What matters more when a resume is scored">
           <Strictness />
-        </Section>
-        <Section title="AI summaries" hint="Optional. Scores work without a key.">
+        </Card>
+        <Card title="AI summaries" hint="Optional. Scores work without a key.">
           <GeminiKey />
-        </Section>
-        <Section title="Appearance">
-          <ThemeToggle />
-        </Section>
-        <Section title="Using it for" hint="Nothing you saved is lost when you switch">
-          <AccountType />
-        </Section>
-        <Section title="Account">
-          <p className="font-semibold">{user?.name}</p>
-          <p className="text-muted break-all">{user?.email}</p>
-          <Button onClick={signOut} className="mt-4">
-            Sign out
-          </Button>
-        </Section>
-      </Sheet>
+        </Card>
+      </Columns>
     </Page>
   );
 }
@@ -59,11 +65,7 @@ function AccountType() {
     }
   };
 
-  return (
-    <div className="max-w-xl">
-      <AccountTypePicker value={getAccountType()} onChange={change} disabled={saving} />
-    </div>
-  );
+  return <AccountTypePicker value={getAccountType()} onChange={change} disabled={saving} stacked />;
 }
 
 function Strictness() {

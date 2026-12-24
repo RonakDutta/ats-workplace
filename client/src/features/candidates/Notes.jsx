@@ -41,10 +41,9 @@ export default function Notes({ value, onSave }) {
         maxLength={5000}
         aria-label="Notes"
         placeholder="Interview questions, impressions, next steps"
-        className="min-h-28 print:hidden"
+        className="min-h-28"
       />
-      <p className="hidden print:block whitespace-pre-wrap">{text || "None"}</p>
-      <p role="status" className="mt-1.5 h-5 text-[14px] text-faint print:hidden">
+      <p role="status" className="mt-1.5 h-5 text-[14px] text-faint">
         {LABELS[state]}
       </p>
     </>

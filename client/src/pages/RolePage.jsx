@@ -2,16 +2,18 @@ import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Download, MoreHorizontal, Trash2, Upload } from "lucide-react";
-import { Page, Sheet, SheetHeader } from "../components/Sheet";
+import Card from "../components/Card";
+import Notice from "../components/Notice";
+import { Columns, Page, PageHeader } from "../components/Page";
+import PageStatus from "../components/PageStatus";
 import FileQueue, { DropOverlay } from "../components/FileQueue";
 import Button, { ButtonLink } from "../components/ui/Button";
-import EmptyState, { LoadError } from "../components/ui/EmptyState";
+import EmptyState from "../components/ui/EmptyState";
 import { SearchInput, Select } from "../components/ui/Field";
 import Menu, { MenuItem } from "../components/ui/Menu";
 import ProgressBar from "../components/ui/ProgressBar";
-import { SkeletonRows } from "../components/ui/Skeleton";
 import { useConfirm } from "../components/ui/confirm-context";
-import CandidateTable from "../features/candidates/CandidateTable";
+import CandidateList from "../features/candidates/CandidateList";
 import useStatusChange from "../features/candidates/useStatusChange";
 import JobDescription from "../features/role/JobDescription";
 import useLoad from "../hooks/useLoad";
@@ -32,7 +34,8 @@ export default function RolePage() {
   if (!data) {
     return (
       <Page>
-        <Sheet>{failed ? <LoadError what="this role" onRetry={retry} /> : <SkeletonRows rows={6} />}</Sheet>
+        <PageHeader title="Role" />
+        <PageStatus failed={failed} what="this role" onRetry={retry} />
       </Page>
     );
   }
@@ -128,47 +131,53 @@ function Role({ role, candidates, setData }) {
       <input {...getInputProps()} />
       <DropOverlay visible={isDragActive} />
 
-      <Page className="grid gap-5 items-start lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Sheet className="lg:px-10">
-          <SheetHeader
-            back={{ to: "/", label: "Home" }}
-            title={role.title}
-            className="pb-6 sm:pb-8"
-            actions={
-              <>
-                <Button variant={queue.length > 0 ? "secondary" : "primary"} onClick={open} disabled={busy}>
-                  <Upload className="size-4" />
-                  Add resumes
-                </Button>
-                <Menu
-                  width={200}
-                  trigger={(props) => (
-                    <Button {...props} aria-label="More actions" className="px-2.5">
-                      <MoreHorizontal className="size-5" />
-                    </Button>
-                  )}
-                >
-                  <MenuItem icon={Download} onClick={handleExport} disabled={candidates.length === 0}>
-                    Export as CSV
-                  </MenuItem>
-                  <MenuItem icon={Trash2} danger onClick={handleDelete} disabled={busy}>
-                    Delete role
-                  </MenuItem>
-                </Menu>
-              </>
-            }
-          />
+      <Page>
+        <PageHeader
+          back={{ to: "/", label: "Home" }}
+          title={role.title}
+          actions={
+            <>
+              <Button variant={queue.length > 0 ? "secondary" : "primary"} onClick={open} disabled={busy}>
+                <Upload className="size-4" />
+                Add resumes
+              </Button>
+              <Menu
+                width={200}
+                trigger={(props) => (
+                  <Button {...props} aria-label="More actions" className="px-2.5">
+                    <MoreHorizontal className="size-5" />
+                  </Button>
+                )}
+              >
+                <MenuItem icon={Download} onClick={handleExport} disabled={candidates.length === 0}>
+                  Export as CSV
+                </MenuItem>
+                <MenuItem icon={Trash2} danger onClick={handleDelete} disabled={busy}>
+                  Delete role
+                </MenuItem>
+              </Menu>
+            </>
+          }
+        />
 
+        <Columns
+          stickySide
+          side={
+            <Card>
+              <JobDescription role={role} skills={skills} onSave={handleSaveRole} disabled={busy} />
+            </Card>
+          }
+        >
           {busy && (
-            <Notice>
+            <Card>
               <ProgressBar {...progress} />
-            </Notice>
+            </Card>
           )}
 
           {queue.length > 0 && !busy && (
-            <Notice>
+            <Card title="Ready to score">
               <FileQueue files={queue} problems={problems} onRemove={removeFromQueue} />
-              <div className="flex gap-2 mt-4">
+              <div className="flex gap-2 mt-5">
                 <Button variant="primary" onClick={handleScore}>
                   Score {plural(queue.length, "resume")}
                 </Button>
@@ -176,17 +185,12 @@ function Role({ role, candidates, setData }) {
                   Clear
                 </Button>
               </div>
-            </Notice>
+            </Card>
           )}
 
           {outdated.length > 0 && !busy && (
-            <Notice>
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <p className="max-w-[44ch]">
-                  The job description changed after {plural(outdated.length, "resume was", "resumes were")} scored.
-                </p>
-                <Button onClick={handleRescore}>Score again</Button>
-              </div>
+            <Notice action={<Button onClick={handleRescore}>Score again</Button>}>
+              The job description changed after {plural(outdated.length, "resume was", "resumes were")} scored.
             </Notice>
           )}
 
@@ -195,26 +199,18 @@ function Role({ role, candidates, setData }) {
           ) : (
             queue.length === 0 &&
             !busy && (
-              <div className="border-t border-line">
+              <Card>
                 <EmptyState
                   title="No resumes yet"
                   description="Drop PDFs anywhere on this page, or choose them with Add resumes."
                 />
-              </div>
+              </Card>
             )
           )}
-        </Sheet>
-
-        <Sheet as="aside" className="lg:px-10">
-          <JobDescription role={role} skills={skills} onSave={handleSaveRole} disabled={busy} />
-        </Sheet>
+        </Columns>
       </Page>
     </div>
   );
-}
-
-function Notice({ children }) {
-  return <div className="mb-8 border-l-2 border-accent pl-5 py-1">{children}</div>;
 }
 
 function Ranking({ roleId, candidates, onStatusChange }) {
@@ -233,8 +229,8 @@ function Ranking({ roleId, candidates, onStatusChange }) {
   };
 
   return (
-    <>
-      <div role="group" aria-label="Filter by decision" className="flex flex-wrap gap-x-5 gap-y-1 mb-5">
+    <Card title="Candidates">
+      <div role="group" aria-label="Filter by decision" className="flex flex-wrap gap-1.5 mb-4">
         {[{ id: "all", label: "Everyone" }, ...STATUSES].map(({ id, label }) => (
           <button
             key={id}
@@ -242,16 +238,16 @@ function Ranking({ roleId, candidates, onStatusChange }) {
             aria-pressed={status === id}
             onClick={() => setStatus(id)}
             className={cn(
-              "py-1 border-b-2 text-[15px]",
-              status === id ? "border-accent font-medium" : "border-transparent text-muted hover:text-ink",
+              "h-9 px-3.5 rounded-full text-[15px] transition-colors duration-150",
+              status === id ? "bg-accent-soft text-accent font-semibold" : "text-muted hover:bg-hover hover:text-ink",
             )}
           >
-            {label} <span className="text-faint tabular-nums">{counts[id]}</span>
+            {label} <span className="tabular-nums">{counts[id]}</span>
           </button>
         ))}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2 mb-6">
+      <div className="flex flex-col sm:flex-row gap-2 mb-4">
         <SearchInput
           label="Search by name or skill"
           value={query}
@@ -268,7 +264,7 @@ function Ranking({ roleId, candidates, onStatusChange }) {
       </div>
 
       {visible.length > 0 ? (
-        <CandidateTable
+        <CandidateList
           candidates={visible}
           onStatusChange={onStatusChange}
           selected={selected}
@@ -279,7 +275,7 @@ function Ranking({ roleId, candidates, onStatusChange }) {
       )}
 
       {selected.length > 0 && (
-        <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-4 rounded-xl bg-sheet shadow-float pl-4 pr-2 py-2">
+        <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-4 rounded-2xl bg-sheet shadow-float pl-4 pr-2 py-2">
           <p className="text-[15px]">
             {selected.length === 1 ? "Pick one or two more to compare" : `${selected.length} selected`}
           </p>
@@ -298,6 +294,6 @@ function Ranking({ roleId, candidates, onStatusChange }) {
           </div>
         </div>
       )}
-    </>
+    </Card>
   );
 }

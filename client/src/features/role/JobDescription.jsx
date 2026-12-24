@@ -27,7 +27,7 @@ export default function JobDescription({ role, skills, nameLabel = "Role name", 
   return (
     <>
       <div className="flex items-center justify-between gap-4 mb-5">
-        <h2 className="text-[20px] font-semibold">Job description</h2>
+        <h2 className="text-[19px] font-bold tracking-tight">Job description</h2>
         <Button size="sm" onClick={() => setEditing(true)} disabled={disabled}>
           <Pencil className="size-3.5" />
           Edit

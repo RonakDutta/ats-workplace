@@ -1,8 +1,9 @@
 import React from "react";
-import { Page, Section, Sheet, SheetHeader } from "../components/Sheet";
+import Card from "../components/Card";
+import { Page, PageHeader } from "../components/Page";
+import PageStatus from "../components/PageStatus";
 import Bar from "../components/ui/Bar";
-import EmptyState, { LoadError } from "../components/ui/EmptyState";
-import { SkeletonRows } from "../components/ui/Skeleton";
+import EmptyState from "../components/ui/EmptyState";
 import useLoad from "../hooks/useLoad";
 import { STATUSES } from "../lib/candidates";
 import { plural } from "../lib/format";
@@ -14,25 +15,17 @@ const DAYS = 14;
 export default function InsightsPage() {
   const { data, failed, retry } = useLoad(getMetrics);
 
+  if (data?.totals.candidates > 0) return <Insights {...data} />;
   return (
     <Page>
-      <Sheet>
-        {failed ? (
-          <LoadError what="your insights" onRetry={retry} />
-        ) : !data ? (
-          <>
-            <SheetHeader title="Insights" />
-            <SkeletonRows />
-          </>
-        ) : data.totals.candidates === 0 ? (
-          <>
-            <SheetHeader title="Insights" />
-            <EmptyState title="Nothing to report yet" description="Score a few resumes and the patterns show up here." />
-          </>
-        ) : (
-          <Insights {...data} />
-        )}
-      </Sheet>
+      <PageHeader title="Insights" />
+      {data ? (
+        <Card>
+          <EmptyState title="Nothing to report yet" description="Score a few resumes and the patterns show up here." />
+        </Card>
+      ) : (
+        <PageStatus failed={failed} what="your insights" onRetry={retry} />
+      )}
     </Page>
   );
 }
@@ -43,45 +36,47 @@ function Insights({ totals, skillGaps, perDay }) {
   const recent = days.reduce((sum, day) => sum + day.count, 0);
 
   return (
-    <>
-      <SheetHeader
+    <Page>
+      <PageHeader
         title={topGap ? `${topGap.skill} is missing most often` : "Your candidates cover every skill"}
         pageTitle="Insights"
         intro={`Based on ${plural(totals.candidates, "resume")} with an average score of ${totals.average_score}.`}
       />
 
-      {skillGaps.length > 0 && (
-        <Section title="Skill gaps" hint="Must-have skills not found, out of the resumes scored for them">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <Card title="Match quality" hint="How your candidates score">
           <BarList
-            rows={skillGaps.map(({ skill, missing, asked }) => ({
-              label: skill,
-              value: missing,
-              total: asked,
-              text: `${missing} of ${asked}`,
+            rows={SCORE_TIERS.map((tier) => ({
+              label: tier.label,
+              note: tier.range,
+              value: totals[tier.id],
+              total: totals.candidates,
             }))}
           />
-        </Section>
-      )}
+        </Card>
 
-      <Section title="Match quality" hint="How your candidates score">
-        <BarList
-          rows={SCORE_TIERS.map((tier) => ({
-            label: tier.label,
-            note: tier.range,
-            value: totals[tier.id],
-            total: totals.candidates,
-          }))}
-        />
-      </Section>
+        <Card title="Decisions" hint="Where everyone stands">
+          <BarList rows={STATUSES.map(({ id, label }) => ({ label, value: totals[id], total: totals.candidates }))} />
+        </Card>
 
-      <Section title="Decisions" hint="Where everyone stands">
-        <BarList rows={STATUSES.map(({ id, label }) => ({ label, value: totals[id], total: totals.candidates }))} />
-      </Section>
+        {skillGaps.length > 0 && (
+          <Card title="Skill gaps" hint="Must-have skills not found, out of the resumes scored for them">
+            <BarList
+              rows={skillGaps.map(({ skill, missing, asked }) => ({
+                label: skill,
+                value: missing,
+                total: asked,
+                text: `${missing} of ${asked}`,
+              }))}
+            />
+          </Card>
+        )}
 
-      <Section title="Resumes per day" hint={`${recent} in the last ${DAYS} days`}>
-        <DayChart days={days} />
-      </Section>
-    </>
+        <Card title="Resumes per day" hint={`${recent} in the last ${DAYS} days`}>
+          <DayChart days={days} />
+        </Card>
+      </div>
+    </Page>
   );
 }
 
