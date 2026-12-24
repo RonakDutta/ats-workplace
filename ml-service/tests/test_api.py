@@ -109,3 +109,29 @@ def test_basic_summary():
     assert summary.basic_summary(["A"], []) == "The resume shows every required skill: A."
     assert summary.basic_summary(["A", "B"], ["C"]) == "The resume shows 2 of 3 required skills: A and B. Not found: C."
     assert "C, D, E and 1 more" in summary.basic_summary([], ["C", "D", "E", "F"])
+
+
+def test_reads_a_resume_without_a_job():
+    pdf = {"file": ("cv.pdf", make_pdf(RESUME), "application/pdf")}
+    body = client.post("/api/resume", files=pdf).json()
+    assert body["skills"] == ["React", "TypeScript"]
+    assert body["profile"]["email"] == "priya@example.com"
+
+    blank = {"file": ("cv.pdf", b"not a pdf", "application/pdf")}
+    assert client.post("/api/resume", files=blank).status_code == 400
+
+
+def test_wording_for_the_candidate():
+    form = {"description": JOB, "resume_text": RESUME, "reader": "candidate"}
+    body = client.post("/api/match", data=form).json()
+    assert body["ai_summary"].startswith("Your resume shows 2 of 3")
+    assert "to the person who wrote this resume" in summary.build_prompt(JOB, RESUME, 80, [], [], "candidate")
+    assert client.post("/api/match", data={**form, "reader": "someone"}).status_code == 422
+
+
+def test_one_of_two_alternatives_is_enough():
+    job = "Requirements: React. Testing with Jest or Cypress."
+    with_jest = client.post("/api/match", data={"description": job, "resume_text": "Wrote React apps and Jest tests"})
+    assert with_jest.json()["missing_skills"] == []
+    neither = client.post("/api/match", data={"description": job, "resume_text": "Wrote React apps"})
+    assert neither.json()["missing_skills"] == ["Cypress", "Jest"]

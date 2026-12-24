@@ -40,6 +40,17 @@ def split_requirements(description):
     return required, preferred
 
 
+def find_alternatives(description):
+    """Pairs where one is enough, such as "Jest or Cypress"."""
+    pairs = []
+    for clause in re.split(r"\n|[,;.]\s|\s(?:and|with|including|using)\s", description, flags=re.IGNORECASE):
+        options = [find_skills(option) for option in re.split(r"\sor\s", clause, flags=re.IGNORECASE)]
+        for left, right in zip(options, options[1:]):
+            if len(left) == len(right) == 1 and left != right:
+                pairs.append(left | right)
+    return pairs
+
+
 def required_years(description):
     """Lowest number of years the job asks for, or None."""
     years = [int(match) for match in YEARS.findall(description)]

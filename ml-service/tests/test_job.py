@@ -1,4 +1,4 @@
-from job import required_years, split_requirements
+from job import find_alternatives, required_years, split_requirements
 
 
 def test_optional_section_is_nice_to_have():
@@ -31,3 +31,9 @@ def test_everything_optional_counts_as_required():
 def test_required_years():
     assert required_years("5+ years of React, 3-5 years of SQL") == 3
     assert required_years("Four weeks of holiday") is None
+
+
+def test_alternatives():
+    assert find_alternatives("- Testing with Jest or Cypress\n- AWS or Docker") == [{"Jest", "Cypress"}, {"AWS", "Docker"}]
+    assert find_alternatives("React, TypeScript, Jest or Cypress") == [{"Jest", "Cypress"}]
+    assert find_alternatives("React and TypeScript, or similar tools") == []
