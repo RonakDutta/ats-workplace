@@ -1,55 +1,96 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft, Pencil } from "lucide-react";
 import usePageTitle from "../hooks/usePageTitle";
 import { cn } from "../lib/cn";
 
-/** Everything below the top bar. */
-export function Page({ children }) {
+/** Everything beside the sidebar. `panel` is a SidePanel, which gets its own space on wide screens. */
+export function Page({ panel, children }) {
   return (
-    <main className="mx-auto w-full max-w-[72rem] pb-16 px-3 sm:px-6 print:p-0 print:max-w-none">{children}</main>
+    <>
+      <main className={cn("print:mr-0", panel && "xl:mr-[31rem]")}>
+        <div className="@container mx-auto w-full max-w-[80rem] pb-24 px-4 sm:px-8 print:p-0 print:max-w-none">
+          {children}
+        </div>
+      </main>
+      {panel}
+    </>
   );
 }
 
-/** The heading of a page. It sits on the background, above the cards. */
+/** The heading of a page. `pageTitle` is for the browser tab when `title` is not plain text. */
 export function PageHeader({ back, title, pageTitle, intro, actions }) {
   usePageTitle(pageTitle ?? title);
-
   return (
-    <header className="flex flex-col gap-4 px-2 pt-5 pb-7 sm:pt-8 sm:pb-8 md:flex-row md:items-end md:justify-between print:p-0 print:pb-3">
-      <div className="min-w-0">
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-6 pb-6 sm:pt-9 print:p-0 print:pb-3">
+      <div className="min-w-0 max-w-full">
         {back && (
           <Link
             to={back.to}
-            className="inline-flex items-center gap-1.5 mb-3 text-[15px] text-faint hover:text-ink print:hidden"
+            className="inline-flex items-center gap-1 -ml-1 mb-2 text-[14px] text-faint hover:text-ink print:hidden"
           >
-            <ArrowLeft className="size-4" />
+            <ChevronLeft className="size-4" />
             {back.label}
           </Link>
         )}
-        <h1 className="text-[30px] sm:text-[38px] leading-[1.12] font-bold tracking-[-0.025em] break-words print:text-[26px]">
+        <h1 className="font-display text-[27px] sm:text-[32px] leading-[1.15] font-bold tracking-[-0.02em] break-words">
           {title}
         </h1>
-        {intro && <div className="mt-2.5 text-[17px] text-muted max-w-[60ch] print:mt-1">{intro}</div>}
+        {intro && <div className="mt-1.5 text-muted max-w-[65ch]">{intro}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0 print:hidden">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 print:hidden">{actions}</div>}
     </header>
   );
 }
 
-/** Main cards on the left, supporting ones on the right. One column on phones and paper. */
-export function Columns({ children, side, stickySide }) {
-  return (
-    <div className="grid grid-cols-1 gap-5 items-start lg:grid-cols-[minmax(0,1fr)_22rem] print:block">
-      <div className="space-y-5 min-w-0 print:space-y-0">{children}</div>
-      <div
-        className={cn(
-          "space-y-5 min-w-0 print:space-y-0 print:grid print:grid-cols-2 print:gap-x-10",
-          stickySide && "lg:sticky lg:top-5 lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto lg:rounded-3xl",
-        )}
+/** A page title that turns into a text field when clicked. `onSave` gets the new name. */
+export function EditableTitle({ value, label, onSave }) {
+  const [draft, setDraft] = useState(null);
+
+  const finish = () => {
+    const next = draft?.trim();
+    setDraft(null);
+    if (next && next !== value) onSave(next);
+  };
+
+  if (draft === null) {
+    return (
+      <button
+        type="button"
+        onClick={() => setDraft(value)}
+        title={label}
+        className="group -mx-2 px-2 rounded-lg text-left hover:bg-hover"
       >
-        {side}
-      </div>
+        {value}
+        <Pencil
+          aria-label={label}
+          className="inline size-4.5 ml-3 text-faint opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 print:hidden"
+        />
+      </button>
+    );
+  }
+  return (
+    <input
+      autoFocus
+      value={draft}
+      aria-label={label}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={finish}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") finish();
+        if (event.key === "Escape") setDraft(null);
+      }}
+      className="w-[32rem] max-w-full -mx-2 px-2 rounded-lg bg-sheet outline-2 outline-accent"
+    />
+  );
+}
+
+/** Main content on the left, supporting blocks on the right. One column on phones and paper. */
+export function Columns({ children, side }) {
+  return (
+    <div className="grid grid-cols-1 gap-x-10 gap-y-8 items-start @4xl:grid-cols-[minmax(0,1fr)_23rem] print:block">
+      <div className="space-y-9 min-w-0 print:space-y-0">{children}</div>
+      <div className="space-y-6 min-w-0 print:space-y-0">{side}</div>
     </div>
   );
 }

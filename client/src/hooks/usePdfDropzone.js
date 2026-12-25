@@ -2,8 +2,7 @@ import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import toast from "react-hot-toast";
 import { plural } from "../lib/format";
-
-const MAX_PDF_BYTES = 10 * 1024 * 1024;
+import { MAX_PDF_BYTES } from "../lib/pdf";
 
 /** Drop target for resumes. Files already in the list, by name, are skipped. */
 export default function usePdfDropzone(setFiles, { disabled } = {}) {

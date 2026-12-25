@@ -8,8 +8,8 @@ import Segmented from "../components/ui/Segmented";
 import ThemeToggle from "../components/ui/ThemeToggle";
 import useSignOut from "../hooks/useSignOut";
 import AccountTypePicker from "../features/account/AccountTypePicker";
-import { getAccountType, getToken, getUser, setSession } from "../lib/session";
-import { changeAccountType, errorMessage } from "../services/api";
+import useAccountSwitch from "../features/account/useAccountSwitch";
+import { getAccountType, getUser } from "../lib/session";
 import { getApiKey, getStrictness, looksLikeGeminiKey, setApiKey, setStrictness } from "../lib/settings";
 import { STRICTNESS_PRESETS, describeStrictness } from "../lib/strictness";
 
@@ -51,20 +51,7 @@ export default function SettingsPage() {
 }
 
 function AccountType() {
-  const [saving, setSaving] = useState(false);
-
-  const change = async (type) => {
-    setSaving(true);
-    try {
-      setSession(getToken(), await changeAccountType(type));
-      // The menu and home page depend on this, so start again from the home page.
-      window.location.assign("/");
-    } catch (error) {
-      toast.error(errorMessage(error));
-      setSaving(false);
-    }
-  };
-
+  const { change, saving } = useAccountSwitch();
   return <AccountTypePicker value={getAccountType()} onChange={change} disabled={saving} stacked />;
 }
 
@@ -130,7 +117,7 @@ function GeminiKey() {
 
   return (
     <form onSubmit={handleSubmit} className="max-w-lg">
-      <p className="mb-5 text-muted">
+      <p className="mb-4 text-muted">
         With a Gemini key, each report opens with a short summary written from the resume. Without one, you get a
         plain summary of the skills found.{" "}
         <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="link">

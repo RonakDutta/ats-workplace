@@ -1,21 +1,22 @@
 import React, { useCallback, useRef, useState } from "react";
 import Modal from "./Modal";
 import Button from "./Button";
+import { Field, Input } from "./Field";
 import { ConfirmContext } from "./confirm-context";
 
 export function ConfirmProvider({ children }) {
   const [request, setRequest] = useState(null);
+  const [text, setText] = useState("");
   const resolverRef = useRef(null);
 
   const confirm = useCallback((options) => {
     setRequest({
       title: "Are you sure?",
-      description: "",
       confirmLabel: "Confirm",
       cancelLabel: "Cancel",
-      destructive: false,
       ...options,
     });
+    setText(options.input?.value ?? "");
     return new Promise((resolve) => {
       resolverRef.current = resolve;
     });
@@ -26,38 +27,59 @@ export function ConfirmProvider({ children }) {
     resolverRef.current?.(result);
     resolverRef.current = null;
   }, []);
+  const cancel = useCallback(() => settle(false), [settle]);
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    settle(request?.input ? text.trim() : true);
+  };
 
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
       <Modal
         open={Boolean(request)}
-        onClose={() => settle(false)}
+        onClose={cancel}
         labelledBy="confirm-title"
         describedBy={request?.description ? "confirm-description" : undefined}
       >
-        <div className="px-6 pt-6 pb-2">
-          <h2 id="confirm-title" className="text-[21px] font-semibold">
+        <form onSubmit={handleSubmit} className="p-6">
+          <h2 id="confirm-title" className="font-display text-[20px] leading-snug font-bold break-words">
             {request?.title}
           </h2>
           {request?.description && (
-            <p id="confirm-description" className="text-muted mt-2">
+            <p id="confirm-description" className="mt-2 text-muted">
               {request.description}
             </p>
           )}
-        </div>
-        <div className="flex justify-end gap-2 px-6 pt-4 pb-6">
-          <Button variant="secondary" onClick={() => settle(false)}>
-            {request?.cancelLabel}
-          </Button>
-          <Button
-            data-autofocus
-            variant={request?.destructive ? "solidDanger" : "primary"}
-            onClick={() => settle(true)}
-          >
-            {request?.confirmLabel}
-          </Button>
-        </div>
+          {request?.input && (
+            <div className="mt-4">
+              <Field label={request.input.label} htmlFor="confirm-input">
+                <Input
+                  id="confirm-input"
+                  data-autofocus
+                  value={text}
+                  maxLength={request.input.maxLength}
+                  onChange={(event) => setText(event.target.value)}
+                  onFocus={(event) => event.target.select()}
+                />
+              </Field>
+            </div>
+          )}
+          <div className="flex justify-end gap-2 mt-6">
+            <Button variant="ghost" onClick={cancel}>
+              {request?.cancelLabel}
+            </Button>
+            <Button
+              type="submit"
+              data-autofocus={request?.input ? undefined : true}
+              variant={request?.destructive ? "solidDanger" : "primary"}
+              disabled={Boolean(request?.input) && !text.trim()}
+            >
+              {request?.confirmLabel}
+            </Button>
+          </div>
+        </form>
       </Modal>
     </ConfirmContext.Provider>
   );

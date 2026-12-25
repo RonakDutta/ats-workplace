@@ -45,12 +45,26 @@ export const updateRole = async (req, res) => {
   res.json(updatedRole.rows[0]);
 };
 
+/** Changes the name only, so the description does not have to be sent along. */
+export const renameRole = async (req, res) => {
+  const title = String(req.body?.title ?? "").trim();
+  if (!title) throw new HttpError(400, "Give the role a name.");
+  const renamed = await pool.query(
+    "UPDATE roles SET title = $1 WHERE id = $2 AND user_id = $3 RETURNING *",
+    [title, req.params.id, req.user.id],
+  );
+  if (renamed.rows.length === 0) throw new HttpError(404, "Role not found.");
+  res.json(renamed.rows[0]);
+};
+
 export const getAllRoles = async (req, res) => {
   const roles = await pool.query(
     `SELECT roles.id, roles.title, roles.created_at,
             COUNT(candidates.id)::int AS candidate_count,
             COUNT(*) FILTER (WHERE candidates.status = 'new')::int AS new_count,
             COUNT(*) FILTER (WHERE candidates.status = 'shortlisted')::int AS shortlisted_count,
+            COUNT(*) FILTER (WHERE candidates.status = 'maybe')::int AS maybe_count,
+            COUNT(*) FILTER (WHERE candidates.status = 'rejected')::int AS rejected_count,
             ROUND(AVG(candidates.score))::int AS average_score
      FROM roles
      LEFT JOIN candidates ON candidates.role_id = roles.id

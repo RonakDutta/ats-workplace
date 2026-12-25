@@ -18,5 +18,5 @@ const upload = multer({
 /** Several candidates, for a recruiter. */
 export const uploadResumes = upload.array("candidates", MAX_FILES);
 
-/** The user's own resume, for a job seeker. */
+/** One of the user's own resumes, for a job seeker. */
 export const uploadResume = upload.single("resume");

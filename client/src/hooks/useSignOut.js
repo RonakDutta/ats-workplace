@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useConfirm } from "../components/ui/confirm-context";
 import { clearSession } from "../lib/session";
+import { finishDeletes } from "../lib/undo";
 
 export default function useSignOut() {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ export default function useSignOut() {
       confirmLabel: "Sign out",
     });
     if (!ok) return;
+    await finishDeletes();
     clearSession();
     navigate("/auth");
     toast.success("Signed out");

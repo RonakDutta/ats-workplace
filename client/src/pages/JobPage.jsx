@@ -1,25 +1,29 @@
-import React, { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import toast from "react-hot-toast";
-import { ArrowDown, ArrowUp, FileUp, Printer, RefreshCw, Trash2 } from "lucide-react";
-import Card from "../components/Card";
-import { Columns, Page, PageHeader } from "../components/Page";
+import React from "react";
+import { useParams } from "react-router-dom";
+import { ArrowDown, ArrowUp, FileUp, Printer, Trash2 } from "lucide-react";
+import Card, { Section } from "../components/Card";
+import { Columns, EditableTitle, Page, PageHeader } from "../components/Page";
 import PageStatus from "../components/PageStatus";
-import ScoreSummary from "../components/ScoreSummary";
-import Button from "../components/ui/Button";
-import { useConfirm } from "../components/ui/confirm-context";
+import { ScoreSummary } from "../components/Score";
+import Button, { ButtonLink } from "../components/ui/Button";
+import { ChoiceGroup, ChoiceLabel } from "../components/ui/ChoicePicker";
+import EmptyState from "../components/ui/EmptyState";
 import Evidence from "../features/candidates/Evidence";
 import ScoreBreakdown from "../features/candidates/ScoreBreakdown";
 import SkillGroup from "../features/candidates/SkillGroup";
+import ResumeScores from "../features/jobs/ResumeScores";
+import useJobActions from "../features/jobs/useJobActions";
+import useResumeActions from "../features/resumes/useResumeActions";
 import JobDescription from "../features/role/JobDescription";
+import useJobChecks from "../hooks/useJobChecks";
 import useLoad from "../hooks/useLoad";
-import useResumeUpload from "../hooks/useResumeUpload";
+import { askedSkills, skillMarks } from "../lib/candidates";
 import { cn } from "../lib/cn";
+import { STAGES, pendingChecks } from "../lib/jobs";
 import { tierFor } from "../lib/score";
-import { scoringOptions } from "../lib/settings";
-import { deleteJob, errorMessage, getJobById, recheckJob, updateJob } from "../services/api";
+import { getJobById, updateJob } from "../services/api";
 
-/** A job seeker's report: how they match one job and what to do about it. */
+/** A job seeker's report: which resume fits this job best and what to do about the gaps. */
 export default function JobPage() {
   const { jobId } = useParams();
   const { data: job, failed, setData, retry } = useLoad(getJobById, jobId);
@@ -32,44 +36,50 @@ export default function JobPage() {
       </Page>
     );
   }
-  return <Report job={job} onChange={(updated) => setData(() => updated)} />;
+  return <Report key={jobId} job={job} onChange={(changed) => setData((current) => ({ ...current, ...changed }))} setJob={(next) => setData(() => next)} />;
 }
 
-function Report({ job, onChange }) {
-  const navigate = useNavigate();
-  const confirm = useConfirm();
+function Report({ job, onChange, setJob }) {
+  const { save, remove } = useJobActions();
+  const { progress, run } = useJobChecks(setJob);
 
-  const matched = [...job.matched_skills, ...job.matched_preferred];
-  const gaps = job.missing_skills.length + job.missing_preferred.length;
+  const change = (changes) => {
+    onChange(changes);
+    save(job, changes);
+  };
 
-  const handleDelete = async () => {
-    const ok = await confirm({
-      title: `Delete ${job.title}?`,
-      description: "The report is deleted for good. Your resume stays.",
-      confirmLabel: "Delete job",
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      await deleteJob(job.id);
-      navigate("/");
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
+  const pickResume = async (resumeId) => setJob(await updateJob(job.id, { resume_id: resumeId }));
+
+  const saveDescription = async (changes) => {
+    const updated = await updateJob(job.id, changes);
+    setJob(updated);
+    // A new description makes every score out of date, so check again right away.
+    run(pendingChecks([updated]));
   };
 
   return (
     <Page>
       <PageHeader
         back={{ to: "/", label: "My jobs" }}
-        title={job.title}
+        title={<EditableTitle value={job.title} label="Rename job" onSave={(title) => change({ title })} />}
+        pageTitle={job.title}
+        intro={
+          <>
+            <div className="mt-3 print:hidden">
+              <ChoiceGroup label="Stage" options={STAGES} value={job.stage} onChange={(stage) => change({ stage })} />
+            </div>
+            <span className="hidden print:block">
+              <ChoiceLabel options={STAGES} value={job.stage} />
+            </span>
+          </>
+        }
         actions={
           <>
-            <Button onClick={() => window.print()}>
+            <Button onClick={() => window.print()} disabled={job.score === null}>
               <Printer className="size-4" />
               Print
             </Button>
-            <Button variant="danger" onClick={handleDelete}>
+            <Button variant="danger" onClick={() => remove(job)}>
               <Trash2 className="size-4" />
               Delete
             </Button>
@@ -78,93 +88,107 @@ function Report({ job, onChange }) {
       />
 
       <Columns
-        stickySide
         side={
-          <Card className="print:hidden">
-            <JobDescription
-              role={job}
-              nameLabel="Job title and company"
-              skills={[...matched, ...job.missing_skills, ...job.missing_preferred]}
-              onSave={async (changes) => onChange(await updateJob(job.id, changes, scoringOptions()))}
-            />
-          </Card>
+          <>
+            {job.scores.length > 0 && (
+              <ResumeScores job={job} progress={progress} onUse={pickResume} onCheck={() => run(pendingChecks([job]))} />
+            )}
+            <Card className="print:hidden">
+              <JobDescription
+                role={job}
+                nameLabel="Job title and company"
+                marks={skillMarks(job)}
+                onSave={saveDescription}
+                disabled={progress !== null}
+              />
+            </Card>
+          </>
         }
       >
-        <Result job={job} onChange={onChange} />
-
-        {job.tips?.length > 0 && (
-          <Card title="What to do next" hint="Only add what is true for you">
-            <ol className="space-y-5">
-              {job.tips.map((tip, index) => (
-                <li key={tip.title} className="flex gap-4">
-                  <span className="flex items-center justify-center size-8 shrink-0 rounded-full bg-accent-soft text-accent text-[15px] font-bold">
-                    {index + 1}
-                  </span>
-                  <div className="pt-0.5">
-                    <p className="font-semibold">{tip.title}</p>
-                    <p className="mt-0.5 text-muted">{tip.detail}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        )}
-
-        <Card title="What your resume shows" hint="The line that proves each skill">
-          <Evidence skills={matched} evidence={job.evidence} />
-        </Card>
-
-        {gaps > 0 && (
-          <Card title="Not on your resume">
-            <SkillGroup label="Must have" skills={job.missing_skills} tone="missing" />
-            <SkillGroup label="Nice to have" skills={job.missing_preferred} tone="missing" />
-          </Card>
-        )}
-
-        <Card title="How the score adds up">
-          <ScoreBreakdown breakdown={job.breakdown} />
-        </Card>
+        {job.score === null ? <NotScored job={job} /> : <Result job={job} busy={progress !== null} run={run} />}
       </Columns>
     </Page>
   );
 }
 
-/** The score, what it means, and the button to try again with a better resume. */
-function Result({ job, onChange }) {
-  const [checking, setChecking] = useState(false);
+function NotScored({ job }) {
+  return job.scores.length > 0 ? (
+    <EmptyState title="Not checked yet" description="Check your resumes to see how well they fit and what to fix." />
+  ) : (
+    <EmptyState
+      title="Add a resume to get a score"
+      description="This job is saved. It needs a resume to compare it with."
+      action={
+        <ButtonLink to="/resumes" variant="primary">
+          Add a resume
+        </ButtonLink>
+      }
+    />
+  );
+}
 
-  const recheck = async () => {
-    setChecking(true);
-    try {
-      onChange(await recheckJob(job.id, scoringOptions()));
-    } catch (error) {
-      toast.error(errorMessage(error));
+function Result({ job, busy, run }) {
+  const { replace, replacing } = useResumeActions();
+  const { found, missing } = askedSkills(job);
+
+  const tryNewVersion = async () => {
+    if (await replace(job.resume_id)) {
+      run([{ jobId: job.id, jobTitle: job.title, resumeId: job.resume_id, resumeName: job.resume_name }]);
     }
-    setChecking(false);
   };
 
-  const { getRootProps, getInputProps, open, uploading } = useResumeUpload(recheck);
-  const busy = checking || uploading;
-
-  let label = job.is_outdated ? "Check with my new resume" : "Try an improved resume";
-  if (checking) label = "Checking";
-  else if (uploading) label = "Reading your resume";
-
   return (
-    <div {...getRootProps()}>
-      <input {...getInputProps()} aria-label="A new version of your resume" />
+    <>
       <ScoreSummary
         score={job.score}
         label={tierFor(job.score).yourLabel}
         badge={<Change from={job.previous_score} to={job.score} />}
         summary={job.ai_summary}
       >
-        <Button variant="primary" onClick={job.is_outdated ? recheck : open} loading={busy} className="print:hidden">
-          {job.is_outdated ? <RefreshCw className="size-4" /> : <FileUp className="size-4" />}
-          {label}
-        </Button>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-[14.5px] text-muted">
+            Using <span className="font-semibold text-ink">{job.resume_name}</span>
+          </p>
+          <Button size="sm" onClick={tryNewVersion} loading={busy || replacing} className="print:hidden">
+            <FileUp className="size-4" />
+            {replacing ? "Reading it" : busy ? "Checking" : "Try an improved version"}
+          </Button>
+        </div>
       </ScoreSummary>
-    </div>
+
+      {job.tips?.length > 0 && (
+        <Section title="What to do next" hint="Only add what is true for you">
+          <ol className="border-t border-line">
+            {job.tips.map((tip, index) => (
+              <li key={tip.title} className="flex gap-4 py-3 border-b border-line">
+                <span className="tone-yellow swipe flex items-center justify-center w-8 h-7 shrink-0 font-display font-bold">
+                  {index + 1}
+                </span>
+                <div>
+                  <p className="font-semibold">{tip.title}</p>
+                  <p className="text-muted">{tip.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
+
+      {missing.length > 0 && (
+        <Section title="Not on this resume">
+          <SkillGroup label="Must have" skills={job.missing_skills} tone="tone-pink" />
+          <SkillGroup label="Nice to have" skills={job.missing_preferred} tone="tone-pink" />
+        </Section>
+      )}
+
+      <Section title="Found on this resume" hint="The line that proves each skill">
+        <Evidence skills={found} evidence={job.evidence} />
+      </Section>
+
+      <Section title="How the score adds up">
+        <ScoreBreakdown breakdown={job.breakdown} />
+      </Section>
+    </>
   );
 }
 
@@ -175,11 +199,11 @@ function Change({ from, to }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[14px] font-semibold",
-        better ? "bg-accent-soft text-accent" : "bg-sunken text-muted",
+        "inline-flex items-center gap-1 text-tone-ink text-[14.5px] font-semibold",
+        better ? "tone-green" : "tone-pink",
       )}
     >
-      <Icon className="size-3.5" />
+      <Icon className="size-4" />
       {Math.abs(to - from)} {better ? "better" : "lower"} than before
     </span>
   );

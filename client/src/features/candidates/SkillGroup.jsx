@@ -5,8 +5,8 @@ import { Chip, Chips } from "../../components/Card";
 export default function SkillGroup({ label, skills, tone }) {
   if (skills.length === 0) return null;
   return (
-    <div className="not-first:mt-5 print:not-first:mt-3">
-      <p className="mb-2.5 text-[15px] text-faint print:mb-1">{label}</p>
+    <div className="not-first:mt-4 print:not-first:mt-3">
+      <p className="mb-2 text-[14px] text-faint print:mb-1">{label}</p>
       <Chips>
         {skills.map((skill) => (
           <Chip key={skill} tone={tone}>

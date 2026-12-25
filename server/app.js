@@ -31,7 +31,7 @@ app.use("/api/analyze", analyzeRoutes);
 app.use("/api/metrics", metricsRoutes);
 
 // For job seekers.
-app.use("/api/resume", resumeRoutes);
+app.use("/api/resumes", resumeRoutes);
 app.use("/api/jobs", jobRoutes);
 
 app.use(notFound);

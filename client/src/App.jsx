@@ -11,6 +11,7 @@ import HomePage from "./pages/HomePage";
 import InsightsPage from "./pages/InsightsPage";
 import JobPage from "./pages/JobPage";
 import MyJobsPage from "./pages/MyJobsPage";
+import ResumesPage from "./pages/ResumesPage";
 import NewRolePage from "./pages/NewRolePage";
 import RolePage from "./pages/RolePage";
 import SettingsPage from "./pages/SettingsPage";
@@ -21,7 +22,7 @@ import { getAccountType, getToken } from "./lib/session";
 const TOAST_STYLE = {
   background: "var(--ink)",
   color: "var(--sheet)",
-  borderRadius: "16px",
+  borderRadius: "10px",
   fontSize: "15px",
   maxWidth: "420px",
 };
@@ -43,7 +44,7 @@ function NotFoundPage() {
   return (
     <Page>
       <PageHeader title="Page not found" intro="The link may be old, or what it pointed to was deleted." />
-      <Link to="/" className="link ml-2">
+      <Link to="/" className="link">
         Go to the home page
       </Link>
     </Page>
@@ -54,7 +55,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ConfirmProvider>
-        <Toaster position="bottom-center" toastOptions={{ duration: 4000, style: TOAST_STYLE }} />
+        <Toaster position="top-center" toastOptions={{ duration: 4000, style: TOAST_STYLE }} containerClassName="print:hidden" />
         <Routes>
           <Route path="/auth" element={<AuthPage />} />
           <Route element={<SignedIn />}>
@@ -72,6 +73,7 @@ export default function App() {
               <Route element={<Only type="seeker" />}>
                 <Route path="check" element={<CheckJobPage />} />
                 <Route path="job/:jobId" element={<JobPage />} />
+                <Route path="resumes" element={<ResumesPage />} />
               </Route>
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<NotFoundPage />} />
