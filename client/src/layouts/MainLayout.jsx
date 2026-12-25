@@ -47,7 +47,7 @@ export default function MainLayout() {
   return (
     <>
       {docked && (
-        <div className="max-lg:hidden fixed inset-y-0 left-0 z-30 w-66 print:hidden">
+        <div className="max-lg:hidden fixed inset-y-0 left-0 z-30 w-72 print:hidden">
           <Sidebar data={data} onSearch={openSearch} onHide={() => setSidebar("hidden")} />
         </div>
       )}
@@ -66,7 +66,7 @@ export default function MainLayout() {
         </div>
       )}
 
-      <div data-sidebar={sidebar} className={cn("group/app min-h-dvh print:pl-0", docked ? "lg:pl-66" : "lg:pl-10")}>
+      <div data-sidebar={sidebar} className={cn("group/app min-h-dvh print:pl-0", docked ? "lg:pl-72" : "lg:pl-10")}>
         <header className="lg:hidden on-side sticky top-0 z-30 flex items-center gap-1 h-13 px-2 bg-side text-side-ink print:hidden">
           <TopButton icon={MenuIcon} label="Open menu" onClick={() => setDrawerPath(pathname)} />
           <Link to="/" aria-label="ATS Workplace, home" className="flex-1">

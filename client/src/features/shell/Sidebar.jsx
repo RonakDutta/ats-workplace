@@ -91,13 +91,21 @@ function LinkList({ title, add, empty, children }) {
   );
 }
 
-/** A link with its own menu. The menu shows on hover, and always on touch screens. */
+// Until the menu shows, the name and badge can use its space.
+const MENU_HIDDEN =
+  "pointer-fine:not-group-hover/item:not-group-focus-within/item:not-group-has-aria-expanded/item:pr-2";
+
+/** A link with its own menu. With a mouse the menu takes the place of the badge on hover. On touch screens both show. */
 function ItemLink({ to, title, badge, menu }) {
   return (
     <li className="relative group/item">
-      <NavLink to={to} title={title} className={(state) => cn(linkClasses(state), "pr-9")}>
+      <NavLink to={to} title={title} className={(state) => cn(linkClasses(state), "pr-9", MENU_HIDDEN)}>
         <span className="truncate flex-1">{title}</span>
-        <span className="pointer-fine:group-hover/item:opacity-0 pointer-fine:group-focus-within/item:opacity-0">{badge}</span>
+        {badge && (
+          <span className="pointer-fine:group-hover/item:hidden pointer-fine:group-focus-within/item:hidden pointer-fine:group-has-aria-expanded/item:hidden">
+            {badge}
+          </span>
+        )}
       </NavLink>
       <span className="absolute right-1 top-1/2 -translate-y-1/2 pointer-fine:opacity-0 group-hover/item:opacity-100 focus-within:opacity-100 has-aria-expanded:opacity-100">
         <Menu
