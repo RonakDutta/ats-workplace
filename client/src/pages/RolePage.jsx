@@ -1,31 +1,39 @@
 import React, { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Download, MoreHorizontal, Trash2, Upload } from "lucide-react";
-import Card from "../components/Card";
+import { Download, MoreHorizontal, Upload } from "lucide-react";
+import Card, { Section } from "../components/Card";
+import FileQueue, { DropArea, DropOverlay } from "../components/FileQueue";
 import Notice from "../components/Notice";
-import { Columns, Page, PageHeader } from "../components/Page";
+import { Columns, EditableTitle, Page, PageHeader } from "../components/Page";
 import PageStatus from "../components/PageStatus";
-import FileQueue, { DropOverlay } from "../components/FileQueue";
-import Button, { ButtonLink } from "../components/ui/Button";
+import Button from "../components/ui/Button";
 import EmptyState from "../components/ui/EmptyState";
 import { SearchInput, Select } from "../components/ui/Field";
+import FilterChips from "../components/ui/FilterChips";
 import Menu, { MenuItem } from "../components/ui/Menu";
 import ProgressBar from "../components/ui/ProgressBar";
-import { useConfirm } from "../components/ui/confirm-context";
-import CandidateList from "../features/candidates/CandidateList";
-import useStatusChange from "../features/candidates/useStatusChange";
+import Tabs from "../components/ui/Tabs";
+import ViewToggle from "../components/ui/ViewToggle";
+import BulkBar from "../features/candidates/BulkBar";
+import CandidateBoard from "../features/candidates/CandidateBoard";
+import CandidatePanel from "../features/candidates/CandidatePanel";
+import CandidateTable from "../features/candidates/CandidateTable";
+import useCandidateActions from "../features/candidates/useCandidateActions";
 import JobDescription from "../features/role/JobDescription";
+import RoleMenuItems from "../features/role/RoleMenuItems";
+import SkillDemand from "../features/role/SkillDemand";
+import useRoleActions from "../features/role/useRoleActions";
 import useLoad from "../hooks/useLoad";
+import useOpenItem from "../hooks/useOpenItem";
 import usePdfDropzone from "../hooks/usePdfDropzone";
+import useSelection from "../hooks/useSelection";
+import useStored from "../hooks/useStored";
 import { rescoreAll, scoreFiles } from "../lib/analysis";
-import { SORTS, STATUSES, countByStatus, filterCandidates } from "../lib/candidates";
+import { SORTS, STATUSES, askedSkills, countByStatus, filterCandidates } from "../lib/candidates";
 import { candidatesToCsv, downloadCsv, slugify } from "../lib/csv";
 import { plural } from "../lib/format";
-import { cn } from "../lib/cn";
-import { deleteRole, errorMessage, getRoleById, updateRole } from "../services/api";
-
-const MAX_COMPARED = 3;
+import { getRoleById, updateRole } from "../services/api";
 
 export default function RolePage() {
   const { roleId } = useParams();
@@ -44,30 +52,31 @@ export default function RolePage() {
 }
 
 function Role({ role, candidates, setData }) {
-  const navigate = useNavigate();
-  const confirm = useConfirm();
+  const { saveName } = useRoleActions();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "description" ? "description" : "candidates";
   const [queue, setQueue] = useState([]);
   const [problems, setProblems] = useState([]);
   const [progress, setProgress] = useState(null);
 
+  const [view, setView] = useStored("ats_candidate_view", "list");
+  const [status, setStatus] = useState("all");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("score");
+  const { openId, open, close } = useOpenItem("candidate");
+
   const busy = progress !== null;
+  const { getRootProps, getInputProps, isDragActive, open: browse } = usePdfDropzone(setQueue, { disabled: busy });
+
+  const setList = (update) => setData((current) => ({ ...current, candidates: update(current.candidates) }));
+  const actions = useCandidateActions(setList);
+  const replace = (changed) => setList((list) => list.map((item) => (item.id === changed.id ? changed : item)));
+
+  // The board has a column for each decision, so there it needs no filter.
+  const visible = filterCandidates(candidates, { query, status: view === "board" ? "all" : status }).sort(SORTS[sort].compare);
+  const selection = useSelection(visible);
+  const opened = tab === "candidates" && candidates.find(({ id }) => id === openId);
   const outdated = candidates.filter((candidate) => candidate.is_outdated && candidate.can_rescore);
-  const skills = [
-    ...new Set(
-      candidates
-        .filter((candidate) => !candidate.is_outdated)
-        .flatMap((candidate) => [...(candidate.matched_skills ?? []), ...(candidate.missing_skills ?? [])]),
-    ),
-  ];
-
-  const { getRootProps, getInputProps, isDragActive, open } = usePdfDropzone(setQueue, { disabled: busy });
-
-  const replace = (changed) =>
-    setData((current) => ({
-      ...current,
-      candidates: current.candidates.map((item) => (item.id === changed.id ? changed : item)),
-    }));
-  const changeStatus = useStatusChange(replace);
 
   const removeFromQueue = (file) => setQueue((files) => files.filter((item) => item !== file));
 
@@ -80,7 +89,7 @@ function Role({ role, candidates, setData }) {
     const outcome = await scoreFiles(role.id, queue, {
       onProgress: setProgress,
       onScored: (candidate, file) => {
-        setData((current) => ({ ...current, candidates: [...current.candidates, candidate] }));
+        setList((list) => [...list, candidate]);
         removeFromQueue(file);
       },
     });
@@ -104,21 +113,9 @@ function Role({ role, candidates, setData }) {
     setData(() => updated);
   };
 
-  const handleDelete = async () => {
-    const ok = await confirm({
-      title: `Delete ${role.title}?`,
-      description: `This also deletes ${plural(candidates.length, "candidate")} and your notes. It cannot be undone.`,
-      confirmLabel: "Delete role",
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      await deleteRole(role.id);
-      toast.success("Role deleted");
-      navigate("/");
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
+  const handleRename = (title) => {
+    setData((current) => ({ ...current, role: { ...current.role, title } }));
+    saveName(role, title);
   };
 
   const handleExport = () => {
@@ -128,172 +125,152 @@ function Role({ role, candidates, setData }) {
 
   return (
     <div {...getRootProps()} className="focus:outline-none">
-      <input {...getInputProps()} />
+      <input {...getInputProps()} aria-label="Resumes" />
       <DropOverlay visible={isDragActive} />
 
-      <Page>
+      <Page
+        panel={opened && <CandidatePanel candidate={opened} list={visible} onOpen={open} onClose={close} actions={actions} />}
+      >
         <PageHeader
-          back={{ to: "/", label: "Home" }}
-          title={role.title}
+          title={<EditableTitle value={role.title} label="Rename role" onSave={handleRename} />}
+          pageTitle={role.title}
           actions={
             <>
-              <Button variant={queue.length > 0 ? "secondary" : "primary"} onClick={open} disabled={busy}>
+              <Button onClick={handleExport} disabled={candidates.length === 0}>
+                <Download className="size-4" />
+                Export
+              </Button>
+              <Button variant={queue.length > 0 ? "secondary" : "primary"} onClick={browse} disabled={busy}>
                 <Upload className="size-4" />
                 Add resumes
               </Button>
               <Menu
-                width={200}
+                width={190}
                 trigger={(props) => (
-                  <Button {...props} aria-label="More actions" className="px-2.5">
+                  <Button {...props} aria-label="More actions" className="px-2">
                     <MoreHorizontal className="size-5" />
                   </Button>
                 )}
               >
-                <MenuItem icon={Download} onClick={handleExport} disabled={candidates.length === 0}>
-                  Export as CSV
-                </MenuItem>
-                <MenuItem icon={Trash2} danger onClick={handleDelete} disabled={busy}>
-                  Delete role
-                </MenuItem>
+                <RoleMenuItems role={role} candidateCount={candidates.length} disabled={busy} />
               </Menu>
             </>
           }
         />
 
-        <Columns
-          stickySide
-          side={
-            <Card>
-              <JobDescription role={role} skills={skills} onSave={handleSaveRole} disabled={busy} />
-            </Card>
-          }
-        >
-          {busy && (
-            <Card>
-              <ProgressBar {...progress} />
-            </Card>
-          )}
+        <Tabs
+          value={tab}
+          onChange={(next) => setParams(next === "description" ? { tab: next } : {}, { replace: true })}
+          options={[
+            { value: "candidates", label: "Candidates", count: candidates.length },
+            { value: "description", label: "Job description" },
+          ]}
+        />
 
-          {queue.length > 0 && !busy && (
-            <Card title="Ready to score">
-              <FileQueue files={queue} problems={problems} onRemove={removeFromQueue} />
-              <div className="flex gap-2 mt-5">
-                <Button variant="primary" onClick={handleScore}>
-                  Score {plural(queue.length, "resume")}
-                </Button>
-                <Button variant="ghost" onClick={() => setQueue([])}>
-                  Clear
-                </Button>
-              </div>
-            </Card>
-          )}
+        {busy && (
+          <Card className="mb-6">
+            <ProgressBar {...progress} />
+          </Card>
+        )}
 
-          {outdated.length > 0 && !busy && (
-            <Notice action={<Button onClick={handleRescore}>Score again</Button>}>
-              The job description changed after {plural(outdated.length, "resume was", "resumes were")} scored.
-            </Notice>
-          )}
+        {queue.length > 0 && !busy && (
+          <Card title="Ready to score" className="mb-6">
+            <FileQueue files={queue} problems={problems} onRemove={removeFromQueue} />
+            <div className="flex gap-2 mt-4">
+              <Button variant="primary" onClick={handleScore}>
+                Score {plural(queue.length, "resume")}
+              </Button>
+              <Button variant="ghost" onClick={() => setQueue([])}>
+                Clear
+              </Button>
+            </div>
+          </Card>
+        )}
 
-          {candidates.length > 0 ? (
-            <Ranking roleId={role.id} candidates={candidates} onStatusChange={changeStatus} />
-          ) : (
-            queue.length === 0 &&
-            !busy && (
-              <Card>
-                <EmptyState
-                  title="No resumes yet"
-                  description="Drop PDFs anywhere on this page, or choose them with Add resumes."
-                />
+        {outdated.length > 0 && !busy && (
+          <Notice
+            action={
+              <Button size="sm" onClick={handleRescore}>
+                Score again
+              </Button>
+            }
+          >
+            The job description changed after {plural(outdated.length, "resume was", "resumes were")} scored.
+          </Notice>
+        )}
+
+        {tab === "description" ? (
+          <Columns
+            side={
+              <Card title="Who has what" hint="Must-have skills across your candidates">
+                <SkillDemand candidates={candidates.filter((candidate) => !candidate.is_outdated)} />
               </Card>
-            )
-          )}
-        </Columns>
+            }
+          >
+            <Section>
+              <JobDescription role={role} marks={askedMarks(candidates)} onSave={handleSaveRole} disabled={busy} />
+            </Section>
+          </Columns>
+        ) : candidates.length === 0 ? (
+          queue.length === 0 && !busy && <DropArea isDragActive={isDragActive} onBrowse={browse} large />
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-4">
+              {view === "list" && (
+                <FilterChips
+                  label="Filter by decision"
+                  options={[{ id: "all", label: "Everyone" }, ...STATUSES]}
+                  counts={countByStatus(candidates)}
+                  value={status}
+                  onChange={setStatus}
+                />
+              )}
+              <div className="flex flex-wrap items-center gap-2 @3xl:ml-auto">
+                <SearchInput
+                  label="Name or skill"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  className="w-44"
+                />
+                <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by">
+                  {Object.entries(SORTS).map(([id, { label }]) => (
+                    <option key={id} value={id}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+                <ViewToggle value={view} onChange={setView} />
+              </div>
+            </div>
+
+            {view === "board" ? (
+              <CandidateBoard candidates={visible} activeId={openId} onOpen={open} actions={actions} />
+            ) : visible.length > 0 ? (
+              <>
+                <CandidateTable
+                  candidates={visible}
+                  activeId={openId}
+                  onOpen={open}
+                  actions={actions}
+                  selection={selection}
+                />
+                <BulkBar selected={selection.selected} onClear={selection.clear} actions={actions} compareIn={role.id} />
+              </>
+            ) : (
+              <EmptyState title="No one matches" description="Try another decision or a different search." />
+            )}
+          </>
+        )}
       </Page>
     </div>
   );
 }
 
-function Ranking({ roleId, candidates, onStatusChange }) {
-  const [status, setStatus] = useState("all");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("score");
-  const [selected, setSelected] = useState([]);
-
-  const counts = countByStatus(candidates);
-  const visible = filterCandidates(candidates, { query, status }).sort(SORTS[sort].compare);
-
-  const toggle = (id) => {
-    if (selected.includes(id)) setSelected(selected.filter((item) => item !== id));
-    else if (selected.length < MAX_COMPARED) setSelected([...selected, id]);
-    else toast(`Compare up to ${MAX_COMPARED} people at a time.`);
-  };
-
-  return (
-    <Card title="Candidates">
-      <div role="group" aria-label="Filter by decision" className="flex flex-wrap gap-1.5 mb-4">
-        {[{ id: "all", label: "Everyone" }, ...STATUSES].map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={status === id}
-            onClick={() => setStatus(id)}
-            className={cn(
-              "h-9 px-3.5 rounded-full text-[15px] transition-colors duration-150",
-              status === id ? "bg-accent-soft text-accent font-semibold" : "text-muted hover:bg-hover hover:text-ink",
-            )}
-          >
-            {label} <span className="tabular-nums">{counts[id]}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-2 mb-4">
-        <SearchInput
-          label="Search by name or skill"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="flex-1"
-        />
-        <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by" className="sm:w-40">
-          {Object.entries(SORTS).map(([id, { label }]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </Select>
-      </div>
-
-      {visible.length > 0 ? (
-        <CandidateList
-          candidates={visible}
-          onStatusChange={onStatusChange}
-          selected={selected}
-          onSelect={toggle}
-        />
-      ) : (
-        <EmptyState title="No one matches" description="Try another decision or a different search." />
-      )}
-
-      {selected.length > 0 && (
-        <div className="sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-4 rounded-2xl bg-sheet shadow-float pl-4 pr-2 py-2">
-          <p className="text-[15px]">
-            {selected.length === 1 ? "Pick one or two more to compare" : `${selected.length} selected`}
-          </p>
-          <div className="flex gap-1">
-            <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
-              Clear
-            </Button>
-            {selected.length > 1 && (
-              <ButtonLink
-                to={`/role/${roleId}/compare?ids=${selected.join(",")}`}
-                size="sm" variant="primary"
-              >
-                Compare
-              </ButtonLink>
-            )}
-          </div>
-        </div>
-      )}
-    </Card>
-  );
+/** Marks every skill that scoring found in the description. */
+function askedMarks(candidates) {
+  const words = candidates
+    .filter((candidate) => !candidate.is_outdated)
+    .map(askedSkills)
+    .flatMap(({ found, missing }) => [...found, ...missing]);
+  return [{ words: [...new Set(words)], tone: "tone-yellow" }];
 }

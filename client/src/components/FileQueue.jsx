@@ -1,31 +1,23 @@
 import React from "react";
-import { X } from "lucide-react";
-import Button from "./ui/Button";
+import { FileUp, X } from "lucide-react";
+import Button, { IconButton } from "./ui/Button";
 import { cn } from "../lib/cn";
 import { formatSize } from "../lib/format";
 
 /** Files waiting to be scored. `problems` holds the reason for any that failed. */
 export default function FileQueue({ files, problems = [], onRemove, disabled }) {
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul className="border-t border-line">
       {files.map((file) => {
         const problem = problems.find(({ name }) => name === file.name);
         return (
-          <li key={file.name} className="flex items-center gap-3 min-h-12 py-2 text-[15px]">
+          <li key={file.name} className="flex items-center gap-3 min-h-11 py-1.5 border-b border-line">
             <div className="flex-1 min-w-0">
-              <p className="truncate">{file.name}</p>
+              <p className="truncate font-medium">{file.name}</p>
               {problem && <p className="text-[14px] text-danger">{problem.reason}</p>}
             </div>
-            <span className="text-faint tabular-nums shrink-0">{formatSize(file.size)}</span>
-            <button
-              type="button"
-              onClick={() => onRemove(file)}
-              disabled={disabled}
-              aria-label={`Remove ${file.name}`}
-              className="size-8 rounded-lg flex items-center justify-center text-faint hover:text-danger hover:bg-danger-soft disabled:opacity-40"
-            >
-              <X className="size-4" />
-            </button>
+            <span className="text-[14px] text-faint tabular-nums shrink-0">{formatSize(file.size)}</span>
+            <IconButton icon={X} label={`Remove ${file.name}`} onClick={() => onRemove(file)} disabled={disabled} />
           </li>
         );
       })}
@@ -33,20 +25,23 @@ export default function FileQueue({ files, problems = [], onRemove, disabled }) 
   );
 }
 
-export function DropArea({ isDragActive, onBrowse, disabled }) {
+/** Where to drop resumes. `large` is for a page that has nothing else on it yet. */
+export function DropArea({ isDragActive, onBrowse, disabled, large, title = "Drop resumes here", hint = "PDF, up to 10 MB each", action = "Choose files" }) {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-4 px-5 py-5 rounded-2xl border border-dashed",
-        isDragActive ? "border-accent bg-accent-soft" : "border-line-strong",
+        "flex flex-col items-center justify-center text-center rounded-xl border-2 border-dashed transition-colors duration-150",
+        large ? "px-6 py-16" : "px-5 py-7",
+        isDragActive ? "tone-yellow border-tone-mark bg-tone-soft" : "border-line-strong bg-sunken",
       )}
     >
-      <div>
-        <p className="font-medium">{isDragActive ? "Let go to add them" : "Drop resumes here"}</p>
-        <p className="text-[14px] text-faint">PDF, up to 10 MB each</p>
-      </div>
-      <Button onClick={onBrowse} disabled={disabled}>
-        Choose files
+      <FileUp className="size-7 text-accent" />
+      <p className={cn("mt-3 font-display font-bold", large ? "text-[21px]" : "text-[17px]")}>
+        {isDragActive ? "Let go to add them" : title}
+      </p>
+      <p className="mt-0.5 mb-4 text-[14.5px] text-faint">{hint}</p>
+      <Button variant={large ? "primary" : "secondary"} onClick={onBrowse} disabled={disabled}>
+        {action}
       </Button>
     </div>
   );
@@ -56,10 +51,8 @@ export function DropArea({ isDragActive, onBrowse, disabled }) {
 export function DropOverlay({ visible }) {
   if (!visible) return null;
   return (
-    <div className="fixed inset-0 z-40 bg-scrim flex items-center justify-center p-6 pointer-events-none">
-      <p className="bg-sheet shadow-float rounded-3xl px-10 py-8 text-[22px] font-semibold">
-        Let go to add these resumes
-      </p>
+    <div className="fixed inset-0 z-60 bg-scrim flex items-center justify-center p-6 pointer-events-none">
+      <p className="tone-yellow swipe px-8 py-5 font-display text-[26px] font-bold">Let go to add these resumes</p>
     </div>
   );
 }

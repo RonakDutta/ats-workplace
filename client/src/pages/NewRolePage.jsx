@@ -71,14 +71,13 @@ export default function NewRolePage() {
 
       <Page>
         <PageHeader
-          back={{ to: "/", label: "Home" }}
           title="New role"
           intro="Resumes are scored against what you write here. You can edit it later."
         />
         <form onSubmit={handleSubmit} noValidate>
           <Columns
             side={
-              <Card title="Resumes" hint="Optional. You can add them later too.">
+              <Card title="Resumes" hint="Optional, you can add them later too">
                 <DropArea isDragActive={isDragActive} onBrowse={open} disabled={creating} />
                 {files.length > 0 && (
                   <div className="mt-4">
@@ -100,10 +99,9 @@ export default function NewRolePage() {
               </Card>
             }
           >
-            <Card>
-              <div className="space-y-5">
+            <div className="space-y-5">
                 <Field label="Role name" htmlFor="title" error={errors.title}>
-                  <Input placeholder="Senior Frontend Engineer" autoFocus {...fieldProps("title")} />
+                  <Input placeholder="Senior Frontend Engineer" autoFocus className="h-11 font-semibold" {...fieldProps("title")} />
                 </Field>
                 <Field
                   label="Job description"
@@ -111,10 +109,9 @@ export default function NewRolePage() {
                   error={errors.description}
                   hint="Put extras under a heading such as Nice to have, and they will count for less."
                 >
-                  <Textarea className="min-h-96" {...fieldProps("description")} />
+                  <Textarea className="min-h-[55vh]" {...fieldProps("description")} />
                 </Field>
-              </div>
-            </Card>
+            </div>
           </Columns>
         </form>
       </Page>

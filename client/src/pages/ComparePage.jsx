@@ -1,13 +1,13 @@
 import React from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Check, Minus } from "lucide-react";
-import Card from "../components/Card";
 import { Page, PageHeader } from "../components/Page";
 import PageStatus from "../components/PageStatus";
-import ScoreRing from "../components/ScoreRing";
-import { StatusMenu } from "../features/candidates/StatusPicker";
-import useStatusChange from "../features/candidates/useStatusChange";
+import Score from "../components/Score";
+import DecisionMenu from "../features/candidates/DecisionMenu";
+import useCandidateActions from "../features/candidates/useCandidateActions";
 import useLoad from "../hooks/useLoad";
+import { cn } from "../lib/cn";
 import { SORTS, candidatePath, displayName, formatYears } from "../lib/candidates";
 import { getRoleById } from "../services/api";
 
@@ -21,11 +21,8 @@ export default function ComparePage() {
   const [params] = useSearchParams();
   const { data, failed, setData, retry } = useLoad(getRoleById, roleId);
 
-  const changeStatus = useStatusChange((changed) =>
-    setData((current) => ({
-      ...current,
-      candidates: current.candidates.map((item) => (item.id === changed.id ? changed : item)),
-    })),
+  const { setStatus } = useCandidateActions((update) =>
+    setData((current) => ({ ...current, candidates: update(current.candidates) })),
   );
 
   if (!data) {
@@ -48,7 +45,6 @@ export default function ComparePage() {
         intro={people.length < 2 && "Pick at least two people on the role page to compare them."}
       />
       {people.length > 1 && (
-        <Card>
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[36rem] table-fixed text-left align-top">
               <thead>
@@ -56,7 +52,7 @@ export default function ComparePage() {
                   <td className="w-28 sm:w-40" />
                   {people.map((person) => (
                     <th key={person.id} scope="col" className="pb-4 pr-6 align-bottom font-normal">
-                      <Link to={candidatePath(person)} className="text-[21px] font-semibold hover:text-accent break-words">
+                      <Link to={candidatePath(person)} className="font-display text-[21px] leading-tight font-bold hover:text-accent break-words">
                         {displayName(person)}
                       </Link>
                     </th>
@@ -64,11 +60,11 @@ export default function ComparePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                <Row label="Match" people={people} render={(person) => <ScoreRing score={person.score} />} />
+                <Row label="Match" people={people} render={(person) => <Score value={person.score} />} />
                 <Row
                   label="Decision"
                   people={people}
-                  render={(person) => <StatusMenu candidate={person} onChange={changeStatus} />}
+                  render={(person) => <DecisionMenu candidate={person} onChange={setStatus} />}
                 />
                 <Row
                   label="Experience"
@@ -78,14 +74,13 @@ export default function ComparePage() {
                 <Row
                   label="Summary"
                   people={people}
-                  render={(person) => <p className="text-[16px]">{person.ai_summary}</p>}
+                  render={(person) => person.ai_summary}
                 />
                 <SkillRows title="Must have" people={people} matched="matched_skills" missing="missing_skills" />
                 <SkillRows title="Nice to have" people={people} matched="matched_preferred" missing="missing_preferred" />
               </tbody>
             </table>
           </div>
-        </Card>
       )}
     </Page>
   );
@@ -94,11 +89,11 @@ export default function ComparePage() {
 function Row({ label, people, render }) {
   return (
     <tr>
-      <th scope="row" className="py-3.5 pr-4 align-top font-normal text-faint">
+      <th scope="row" className="py-3 pr-4 align-top font-normal text-muted">
         {label}
       </th>
       {people.map((person) => (
-        <td key={person.id} className="py-3.5 pr-6 align-top">
+        <td key={person.id} className="py-3 pr-6 align-top">
           {render(person)}
         </td>
       ))}
@@ -113,7 +108,7 @@ function SkillRows({ title, people, matched, missing }) {
   return (
     <>
       <tr>
-        <th scope="colgroup" colSpan={people.length + 1} className="pt-8 pb-2 text-[18px] font-semibold">
+        <th scope="colgroup" colSpan={people.length + 1} className="pt-8 pb-2 font-display text-[18px] font-bold">
           {title}
         </th>
       </tr>
@@ -122,19 +117,24 @@ function SkillRows({ title, people, matched, missing }) {
           key={skill}
           label={skill}
           people={people}
-          render={(person) =>
-            person[matched]?.includes(skill) ? (
-              <span className="inline-flex items-center gap-1.5 text-accent font-medium">
-                <Check className="size-4" /> Found
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 text-faint">
-                <Minus className="size-4" /> Not found
-              </span>
-            )
-          }
+          render={(person) => <Found yes={person[matched]?.includes(skill)} />}
         />
       ))}
     </>
+  );
+}
+
+function Found({ yes }) {
+  const Icon = yes ? Check : Minus;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-tone-ink font-medium",
+        yes ? "tone-green" : "tone-pink",
+      )}
+    >
+      <Icon className="size-4" />
+      {yes ? "Found" : "Not found"}
+    </span>
   );
 }

@@ -15,7 +15,7 @@ export default function AccountTypePicker({ value, onChange, disabled, stacked }
         <label
           key={type}
           className={cn(
-            "flex flex-col gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-colors duration-150",
+            "flex flex-col gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors duration-150",
             "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
             value === type ? "border-accent bg-accent-soft" : "border-line hover:border-line-strong",
           )}

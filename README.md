@@ -2,10 +2,12 @@
 
 See how well a resume fits a job, with the evidence behind every score.
 
-- **Job seekers** add their resume once and check it against any job. They get a score, the skills that are missing, tips on what to fix first, and can see how the score changes with a better resume.
-- **Recruiters** create a role, add resumes as PDFs and get a ranked list. They can read a report on each person, shortlist or reject, keep notes, compare up to three people and export to CSV.
+- **Job seekers** keep up to ten resumes, for example one for each kind of job. Every job they paste is scored against all of them, the best one is picked, and they can choose another. Each report shows what is missing and what to fix first. Jobs move from saved to applied, interview, offer or rejected.
+- **Recruiters** create roles, add resumes as PDFs and get a ranked list or a board. They can read each report beside the list, shortlist or reject one person or many at once, keep notes, compare up to three people and export to CSV. Roles can be renamed, duplicated and deleted.
 
-People choose a side when they sign up and can switch in settings.
+`Ctrl K` (or `Cmd K`) finds any page, role, person, job or resume. With a candidate open, `J` and `K` go to the next and previous one, and `S`, `M` and `R` shortlist, set to maybe and reject.
+
+People choose a side when they sign up and can switch from the menu under their name.
 
 ## How it is built
 
@@ -92,7 +94,7 @@ cd client && npm run lint && npm run build
 
 ## Deploying
 
-1. Back up the database, then run `npm run migrate` in `server` with the production `DATABASE_URL`. It only adds tables and columns, keeps every row, and is safe to run again.
+1. Back up the database, then run `npm run migrate` in `server` with the production `DATABASE_URL`. It moves each job seeker's resume into the new list of resumes, keeps every row, and is safe to run again.
 2. Deploy `ml-service` (there is a `Dockerfile`, on port 7860), then `server`, then `client`. The three depend on each other, so release them together.
 
 ## Privacy

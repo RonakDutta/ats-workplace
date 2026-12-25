@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 
 function control(invalid) {
   return cn(
-    "w-full rounded-xl border bg-sheet text-ink placeholder:text-faint transition-colors duration-150",
+    "rounded-lg border bg-sheet text-ink placeholder:text-faint transition-colors duration-150",
     "focus:outline-2 focus:outline-offset-0 focus:outline-accent disabled:bg-sunken disabled:text-faint",
     invalid ? "border-danger" : "border-line-strong hover:border-faint",
   );
@@ -14,7 +14,7 @@ export function Input({ className, invalid, ...props }) {
   return (
     <input
       aria-invalid={invalid || undefined}
-      className={cn(control(invalid), "h-10 px-3 text-[16px]", className)}
+      className={cn(control(invalid), "w-full h-9.5 px-3 text-[16px] sm:text-[15px]", className)}
       {...props}
     />
   );
@@ -24,21 +24,21 @@ export function Textarea({ className, invalid, ...props }) {
   return (
     <textarea
       aria-invalid={invalid || undefined}
-      className={cn(control(invalid), "px-3 py-2.5 text-[16px] leading-relaxed resize-y", className)}
+      className={cn(control(invalid), "w-full px-3 py-2.5 text-[16px] sm:text-[15px] leading-relaxed resize-y", className)}
       {...props}
     />
   );
 }
 
 export function Select({ className, ...props }) {
-  return <select className={cn(control(false), "h-10 pl-3 pr-8 text-[15px]", className)} {...props} />;
+  return <select className={cn(control(false), "h-9.5 pl-3 pr-8 text-[15px]", className)} {...props} />;
 }
 
 export function SearchInput({ label, className, ...props }) {
   return (
     <div className={cn("relative", className)}>
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-faint pointer-events-none" />
-      <Input type="search" aria-label={label} placeholder={label} className="pl-9 text-[15px]" {...props} />
+      <Input type="search" aria-label={label} placeholder={label} className="pl-9" {...props} />
     </div>
   );
 }
@@ -54,7 +54,7 @@ export function SecretInput({ what, ...props }) {
         type="button"
         onClick={() => setVisible(!visible)}
         aria-label={`${visible ? "Hide" : "Show"} ${what}`}
-        className="absolute right-1 top-1 size-8 rounded-lg flex items-center justify-center text-faint hover:text-ink hover:bg-hover"
+        className="absolute right-1 top-[3px] size-8 rounded-md flex items-center justify-center text-faint hover:text-ink hover:bg-hover"
       >
         <Icon className="size-4" />
       </button>

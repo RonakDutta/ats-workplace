@@ -88,7 +88,7 @@ export const resumeForm = (roleId, ...files) => {
 };
 
 export const close = async () => {
-  await pool.query("DROP TABLE IF EXISTS jobs, resumes, candidates, roles, users");
+  await pool.query("DROP TABLE IF EXISTS job_scores, jobs, resumes, candidates, roles, users");
   await pool.end();
   server.close();
   mlServer.close();

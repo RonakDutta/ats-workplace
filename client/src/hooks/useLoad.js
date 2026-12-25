@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import { REFRESH, listen } from "../lib/events";
 
 const NOT_LOADED = {};
 
 /**
  * Loads data for a page: `const { data, failed, setData, retry } = useLoad(getRole, roleId)`.
- * `data` is null until it arrives, and again when the argument changes.
+ * `data` is null until it arrives, and again when the argument changes. On a
+ * REFRESH event it is loaded again while the old data stays on screen.
  */
 export default function useLoad(load, arg) {
   const [result, setResult] = useState({ arg: NOT_LOADED, data: null, failed: false });
@@ -20,6 +22,8 @@ export default function useLoad(load, arg) {
       cancelled = true;
     };
   }, [load, arg, attempt]);
+
+  useEffect(() => listen(REFRESH, () => setAttempt((count) => count + 1)), []);
 
   const setData = useCallback((update) => {
     setResult((current) => ({ ...current, data: update(current.data) }));

@@ -2,43 +2,74 @@
 
 /* ---------------------------------------------------------------------------
    Palette
-   White cards on light grey, near-black for main buttons, and one soft blue
-   for links, good scores and highlighted words. Amber means "take a look" and
-   red is kept for deleting and errors.
+   A resume marked up with highlighters: white paper, blue-black ink, ballpoint
+   blue for actions, and four marker colours that always mean the same thing.
+
+     green   found, strong, yes        yellow  partly there, maybe
+     pink    missing, weak, no         blue    waiting for someone
+
+   Pick one with a `tone-*` class. Inside it, `tone` is the marker itself,
+   `tone-soft` a tint, `tone-ink` readable text and `tone-mark` a small solid
+   shape such as a dot or a bar.
 --------------------------------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
-  --desk: #f2f3f6;
   --sheet: #ffffff;
-  --sunken: #f5f6f9;
-  --hover: #f5f6f9;
-  --fill: #e8eaf0;
+  --sunken: #f6f6fb;
+  --hover: #f4f4fa;
+  --fill: #e9e9f2;
 
-  --line: #e7e9ef;
-  --line-strong: #c6cbd6;
+  --line: #e5e5ef;
+  --line-strong: #c4c5d6;
 
-  --ink: #14161d;
-  --muted: #454a58;
-  --faint: #636979;
+  --ink: #17193a;
+  --muted: #474a68;
+  --faint: #696c8a;
 
-  --primary: #181a22;
-  --primary-hover: #30333f;
-  --on-primary: #ffffff;
+  --accent: #2b45d4;
+  --accent-hover: #1f34ab;
+  --accent-soft: #e8ecff;
+  --on-accent: #ffffff;
+  --danger: #b0174c;
+  --danger-soft: #ffe8ef;
 
-  --accent: #2c5fd6;
-  --accent-hover: #1f49ab;
-  --accent-soft: #e9f0ff;
+  --side: #17193a;
+  --side-hover: rgb(255 255 255 / 0.08);
+  --side-active: rgb(255 255 255 / 0.15);
+  --side-line: rgb(255 255 255 / 0.12);
+  --side-ink: #ffffff;
+  --side-muted: #b9bbd6;
 
-  --caution: #8f5a00;
-  --caution-ring: #e5a12f;
-  --danger: #b3261e;
-  --danger-soft: #fdeceb;
+  --green-soft: #dff8e8;
+  --green-ink: #0b6138;
+  --yellow-soft: #fff5c4;
+  --yellow-ink: #6b5000;
+  --pink-soft: #ffe4ed;
+  --pink-ink: #a3174f;
+  --blue-soft: #e8ecff;
+  --blue-ink: #2740c4;
+  --grey-soft: #f0f0f6;
+  --grey-ink: #54577a;
 
-  --marker: #d9e6ff;
-  --scrim: rgb(20 22 29 / 0.4);
-  --sheet-shadow: 0 1px 2px rgb(20 22 29 / 0.04), 0 8px 28px -12px rgb(20 22 29 / 0.1);
+  /* The markers are as bright in dark mode, always with dark ink on top. */
+  --green: #a4efc0;
+  --yellow: #ffe45e;
+  --pink: #ffb9d0;
+  --blue: #bccaff;
+  --grey: #dadbe7;
+  --on-tone: #17193a;
+
+  --green-mark: #26b268;
+  --yellow-mark: #e9b90a;
+  --pink-mark: #ee5488;
+  --blue-mark: #4c67f2;
+  --grey-mark: #9b9eb8;
+
+  --scrim: rgb(23 25 58 / 0.45);
+  --float: 0 0 0 1px rgb(23 25 58 / 0.08), 0 12px 32px -8px rgb(23 25 58 / 0.25);
+  --paper: 0 0 0 1px rgb(23 25 58 / 0.08), 0 6px 16px -6px rgb(23 25 58 / 0.18);
 }
 
 /* Screen only, so a page printed from dark mode still comes out black on white. */
@@ -46,42 +77,79 @@
   .dark {
     color-scheme: dark;
 
-    --desk: #0f1015;
-    --sheet: #191b22;
-    --sunken: #21242d;
-    --hover: #21242d;
-    --fill: #2c303b;
+    --sheet: #15162b;
+    --sunken: #1c1e38;
+    --hover: #1f213d;
+    --fill: #2c2f50;
 
-    --line: #292c36;
-    --line-strong: #474c5a;
+    --line: #2a2c4a;
+    --line-strong: #4a4d74;
 
-    --ink: #eceef3;
-    --muted: #bcc1cd;
-    --faint: #9197a6;
+    --ink: #f0f0fa;
+    --muted: #c4c6de;
+    --faint: #989bbb;
 
-    --primary: #eceef3;
-    --primary-hover: #ffffff;
-    --on-primary: #14161d;
+    --accent: #a9b9ff;
+    --accent-hover: #c5d0ff;
+    --accent-soft: #262e5e;
+    --on-accent: #15162b;
+    --danger: #ff9dbd;
+    --danger-soft: #431b30;
 
-    --accent: #8fb2ff;
-    --accent-hover: #b3cbff;
-    --accent-soft: #202c47;
+    --side: #0d0e1f;
 
-    --caution: #ecb458;
-    --caution-ring: #d99a35;
-    --danger: #ff9c92;
-    --danger-soft: #3f2323;
+    --green-soft: #153b2a;
+    --green-ink: #a4efc0;
+    --yellow-soft: #3e350f;
+    --yellow-ink: #ffe45e;
+    --pink-soft: #451b30;
+    --pink-ink: #ffb9d0;
+    --blue-soft: #262e5e;
+    --blue-ink: #bccaff;
+    --grey-soft: #292b48;
+    --grey-ink: #c4c6de;
 
-    --marker: #2c4272;
-    --scrim: rgb(0 0 0 / 0.6);
-    --sheet-shadow: 0 0 0 1px #262932;
+    --scrim: rgb(4 5 16 / 0.65);
+    --float: 0 0 0 1px #34375a, 0 16px 40px -8px rgb(0 0 0 / 0.6);
+    --paper: 0 0 0 1px #34375a;
   }
 }
 
-@theme inline {
-  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+.tone-green {
+  --tone: var(--green);
+  --tone-soft: var(--green-soft);
+  --tone-ink: var(--green-ink);
+  --tone-mark: var(--green-mark);
+}
+.tone-yellow {
+  --tone: var(--yellow);
+  --tone-soft: var(--yellow-soft);
+  --tone-ink: var(--yellow-ink);
+  --tone-mark: var(--yellow-mark);
+}
+.tone-pink {
+  --tone: var(--pink);
+  --tone-soft: var(--pink-soft);
+  --tone-ink: var(--pink-ink);
+  --tone-mark: var(--pink-mark);
+}
+.tone-blue {
+  --tone: var(--blue);
+  --tone-soft: var(--blue-soft);
+  --tone-ink: var(--blue-ink);
+  --tone-mark: var(--blue-mark);
+}
+.tone-grey {
+  --tone: var(--grey);
+  --tone-soft: var(--grey-soft);
+  --tone-ink: var(--grey-ink);
+  --tone-mark: var(--grey-mark);
+}
 
-  --color-desk: var(--desk);
+@theme inline {
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
   --color-sheet: var(--sheet);
   --color-sunken: var(--sunken);
   --color-hover: var(--hover);
@@ -94,18 +162,27 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-on-primary: var(--on-primary);
-  --color-caution: var(--caution);
-  --color-caution-ring: var(--caution-ring);
+  --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --color-marker: var(--marker);
   --color-scrim: var(--scrim);
 
-  --shadow-sheet: var(--sheet-shadow);
-  --shadow-float: 0 0 0 1px var(--line), 0 16px 40px -12px rgb(0 0 0 / 0.22);
+  --color-side: var(--side);
+  --color-side-hover: var(--side-hover);
+  --color-side-active: var(--side-active);
+  --color-side-line: var(--side-line);
+  --color-side-ink: var(--side-ink);
+  --color-side-muted: var(--side-muted);
+
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-ink: var(--tone-ink);
+  --color-tone-mark: var(--tone-mark);
+  --color-on-tone: var(--on-tone);
+  --color-marker: var(--yellow);
+
+  --shadow-float: var(--float);
+  --shadow-paper: var(--paper);
 }
 
 @layer base {
@@ -114,10 +191,10 @@
   }
 
   body {
-    background-color: var(--desk);
+    background-color: var(--sheet);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
@@ -138,11 +215,12 @@
   }
 
   mark {
-    background-color: var(--marker);
-    color: inherit;
-    padding: 0.05em 0.25em;
-    border-radius: 0.35em;
+    background-color: var(--tone);
+    color: var(--on-tone);
+    padding: 0.05em 0.22em;
+    border-radius: 0.45em 0.15em 0.4em 0.2em;
     box-decoration-break: clone;
+    print-color-adjust: exact;
   }
 }
 
@@ -158,11 +236,30 @@
     text-decoration-thickness: 2px;
   }
 
-  /* Long text that is meant to be read, such as a summary or job description. */
-  .prose-doc {
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    max-width: 68ch;
+  /* A swipe of a highlighter: flat colour with uneven ends. */
+  .swipe {
+    background-color: var(--tone);
+    color: var(--on-tone);
+    border-radius: 0.55em 0.2em 0.5em 0.25em;
+    print-color-adjust: exact;
+  }
+
+  /* Dark surfaces need a light focus ring. */
+  .on-side :focus-visible {
+    outline-color: var(--yellow);
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slide-in {
+    animation: slide-in 180ms ease-out;
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
   }
 }
 
@@ -181,6 +278,6 @@
   }
   body {
     background: none;
-    font-size: 11pt;
+    font-size: 10.5pt;
   }
 }
