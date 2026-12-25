@@ -26,7 +26,7 @@ export default function Sidebar({ data, onSearch, onHide }) {
   const { links, action } = NAVIGATION[getAccountType()];
 
   return (
-    <div className="on-side flex flex-col h-full bg-side text-side-ink">
+    <div className="@container on-side flex flex-col h-full bg-side text-side-ink">
       <div className="flex items-center justify-between h-15 pl-4 pr-2 shrink-0">
         <Link to="/" aria-label="ATS Workplace, home" className="rounded-lg">
           <Logo />
@@ -50,17 +50,20 @@ export default function Sidebar({ data, onSearch, onHide }) {
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-4 [scrollbar-width:thin] [scrollbar-color:var(--side-active)_transparent]">
-        <nav aria-label="Main" className="space-y-0.5">
-          {links.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={linkClasses}>
-              <Icon className="size-4.5 shrink-0" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        {data?.roles && <RoleLinks roles={data.roles} />}
-        {data?.jobs && <JobLinks jobs={data.jobs} />}
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pl-3 pb-4 [scrollbar-width:thin] [scrollbar-color:var(--side-active)_transparent]">
+        {/* A fixed width, so the scrollbar of a long list lands in the margin and moves nothing. */}
+        <div className="w-[calc(100cqw-1.5rem)]">
+          <nav aria-label="Main" className="space-y-0.5">
+            {links.map(({ to, label, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end} className={linkClasses}>
+                <Icon className="size-4.5 shrink-0" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          {data?.roles && <RoleLinks roles={data.roles} />}
+          {data?.jobs && <JobLinks jobs={data.jobs} />}
+        </div>
       </div>
 
       <AccountMenu />

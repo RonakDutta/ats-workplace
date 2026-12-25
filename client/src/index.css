@@ -68,6 +68,7 @@
   --grey-mark: #9b9eb8;
 
   --scrim: rgb(23 25 58 / 0.45);
+  --sheet-dimmed: #9697a6; /* sheet under the scrim */
   --float: 0 0 0 1px rgb(23 25 58 / 0.08), 0 12px 32px -8px rgb(23 25 58 / 0.25);
   --paper: 0 0 0 1px rgb(23 25 58 / 0.08), 0 6px 16px -6px rgb(23 25 58 / 0.18);
 }
@@ -110,6 +111,7 @@
     --grey-ink: #c4c6de;
 
     --scrim: rgb(4 5 16 / 0.65);
+    --sheet-dimmed: #0a0a19; /* sheet under the scrim */
     --float: 0 0 0 1px #34375a, 0 16px 40px -8px rgb(0 0 0 / 0.6);
     --paper: 0 0 0 1px #34375a;
   }
@@ -190,7 +192,24 @@
     border-color: var(--line);
   }
 
+  /* Always keep room for the scrollbar, so nothing moves when it comes or goes. */
+  html {
+    scrollbar-gutter: stable;
+    background-color: var(--sheet);
+  }
+
+  /* That room is outside the page, so whatever reaches the edge has to colour it too. */
+  html:has([aria-modal="true"]) {
+    background-color: var(--sheet-dimmed);
+  }
+  @media (width >= 64rem) {
+    html:has([data-dark-edge]) {
+      background-color: var(--side);
+    }
+  }
+
   body {
+    min-height: 100dvh;
     background-color: var(--sheet);
     color: var(--ink);
     font-family: var(--font-sans);

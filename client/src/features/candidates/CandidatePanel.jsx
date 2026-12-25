@@ -58,7 +58,7 @@ export default function CandidatePanel({ candidate, list, onOpen, onClose, actio
         <IconButton icon={X} label="Close (Esc)" onClick={onClose} />
       </div>
 
-      <div key={candidate.id} className="@container flex-1 overflow-y-auto px-5 sm:px-6 py-5">
+      <div key={candidate.id} className="@container flex-1 overflow-y-auto [scrollbar-gutter:stable] px-5 sm:px-6 py-5">
         <h2 className="font-display text-[25px] leading-tight font-bold tracking-tight break-words">{displayName(candidate)}</h2>
         <p className="text-muted">For {candidate.role_title}</p>
         <Contact candidate={candidate} />

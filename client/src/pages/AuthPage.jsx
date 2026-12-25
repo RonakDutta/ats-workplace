@@ -14,7 +14,7 @@ const MIN_PASSWORD = 6;
 
 export default function AuthPage() {
   return (
-    <div className="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+    <div data-dark-edge className="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div className="flex flex-col px-6 sm:px-12 py-7">
         <Logo />
         <main className="flex-1 flex items-center py-12">

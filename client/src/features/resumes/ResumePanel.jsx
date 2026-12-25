@@ -22,7 +22,7 @@ export default function ResumePanel({ resume, onClose }) {
         <h2 className="font-display text-[18px] font-bold truncate">{resume.name}</h2>
         <IconButton icon={X} label="Close (Esc)" onClick={onClose} />
       </div>
-      <div className="flex-1 overflow-y-auto px-6 py-5 space-y-7">
+      <div className="flex-1 overflow-y-auto [scrollbar-gutter:stable] px-6 py-5 space-y-7">
         <Section title="What we could read" hint="If something is missing here, it cannot count towards a score">
           <p className="mb-4 text-muted break-words">
             {facts.length > 0 ? facts.join(", ") : "No name, contact details or dates were found."}
