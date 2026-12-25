@@ -10,7 +10,7 @@ export default function ScoreBreakdown({ breakdown }) {
   ];
 
   return (
-    <dl className="space-y-4 max-w-lg">
+    <dl className="space-y-4 max-w-md">
       {parts.map(({ label, value, share }) => (
         <div key={label}>
           <div className="flex justify-between gap-4 mb-1.5">

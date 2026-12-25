@@ -1,84 +1,99 @@
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import Card from "../components/Card";
 import { Page, PageHeader } from "../components/Page";
 import PageStatus from "../components/PageStatus";
 import EmptyState from "../components/ui/EmptyState";
 import { SearchInput, Select } from "../components/ui/Field";
-import CandidateList from "../features/candidates/CandidateList";
-import useStatusChange from "../features/candidates/useStatusChange";
+import FilterChips from "../components/ui/FilterChips";
+import BulkBar from "../features/candidates/BulkBar";
+import CandidatePanel from "../features/candidates/CandidatePanel";
+import CandidateTable from "../features/candidates/CandidateTable";
+import useCandidateActions from "../features/candidates/useCandidateActions";
 import useLoad from "../hooks/useLoad";
-import { SORTS, STATUSES, filterCandidates } from "../lib/candidates";
-import { plural } from "../lib/format";
+import useOpenItem from "../hooks/useOpenItem";
+import useSelection from "../hooks/useSelection";
+import { SORTS, STATUSES, countByStatus, filterCandidates } from "../lib/candidates";
 import { SCORE_TIERS } from "../lib/score";
 import { getAllCandidates } from "../services/api";
 
 export default function CandidatesPage() {
-  const [params, setParams] = useSearchParams();
-  const [query, setQuery] = useState("");
-  const [tier, setTier] = useState("all");
-  const status = params.get("status") ?? "all";
-
   const { data: candidates, failed, setData, retry } = useLoad(getAllCandidates);
-  const changeStatus = useStatusChange((changed) =>
-    setData((current) => current.map((item) => (item.id === changed.id ? changed : item))),
-  );
-
-  const visible = candidates && filterCandidates(candidates, { query, status, tier }).sort(SORTS.score.compare);
-
-  return (
+  return candidates?.length > 0 ? (
+    <Everyone candidates={candidates} setList={setData} />
+  ) : (
     <Page>
-      <PageHeader title="Candidates" intro="Everyone you have scored, across all roles." />
-      {!candidates ? (
-        <PageStatus failed={failed} what="your candidates" onRetry={retry} />
+      <PageHeader title="Candidates" />
+      {candidates ? (
+        <EmptyState title="No candidates yet" description="Add resumes to a role and they will be listed here." />
       ) : (
-        <Card>
-          {candidates.length === 0 ? (
-            <EmptyState title="No candidates yet" description="Add resumes to a role and they will be listed here." />
-          ) : (
-            <>
-              <div className="flex flex-col sm:flex-row gap-2 mb-6">
-                <SearchInput
-                  label="Search by name, role or skill"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  className="flex-1"
-                />
-                <FilterSelect
-                  label="Decision"
-                  all="Any decision"
-                  value={status}
-                  onChange={(value) => setParams(value === "all" ? {} : { status: value }, { replace: true })}
-                  options={STATUSES}
-                />
-                <FilterSelect label="Match" all="Any match" value={tier} onChange={setTier} options={SCORE_TIERS} />
-              </div>
-
-              {visible.length > 0 ? (
-                <CandidateList candidates={visible} onStatusChange={changeStatus} showRole />
-              ) : (
-                <EmptyState title="No one matches" description="Try a different search or filter." />
-              )}
-              <p className="mt-5 text-[15px] text-faint" role="status">
-                Showing {visible.length} of {plural(candidates.length, "candidate")}
-              </p>
-            </>
-          )}
-        </Card>
+        <PageStatus failed={failed} what="your candidates" onRetry={retry} />
       )}
     </Page>
   );
 }
 
-function FilterSelect({ label, all, value, onChange, options }) {
+function Everyone({ candidates, setList }) {
+  const [params, setParams] = useSearchParams();
+  const status = params.get("status") ?? "all";
+  const [query, setQuery] = useState("");
+  const [tier, setTier] = useState("all");
+  const [sort, setSort] = useState("score");
+  const { openId, open, close } = useOpenItem("candidate");
+  const actions = useCandidateActions(setList);
+
+  const visible = filterCandidates(candidates, { query, status, tier }).sort(SORTS[sort].compare);
+  const selection = useSelection(visible);
+  const opened = candidates.find(({ id }) => id === openId);
+
   return (
-    <Select value={value} onChange={(event) => onChange(event.target.value)} aria-label={label} className="sm:w-44">
-      <option value="all">{all}</option>
-      {options.map((option) => (
-        <option key={option.id} value={option.id}>
-          {option.label}
-        </option>
-      ))}
-    </Select>
+    <Page panel={opened && <CandidatePanel candidate={opened} list={visible} onOpen={open} onClose={close} actions={actions} />}>
+      <PageHeader title="Candidates" intro="Everyone you have scored, across all roles." />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-4">
+        <FilterChips
+          label="Filter by decision"
+          options={[{ id: "all", label: "Everyone" }, ...STATUSES]}
+          counts={countByStatus(candidates)}
+          value={status}
+          onChange={(value) => setParams(value === "all" ? {} : { status: value }, { replace: true })}
+        />
+        <div className="flex flex-wrap gap-2 @3xl:ml-auto">
+          <SearchInput
+            label="Name, role or skill"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="w-52"
+          />
+          <Select value={tier} onChange={(event) => setTier(event.target.value)} aria-label="Match">
+            <option value="all">Any match</option>
+            {SCORE_TIERS.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </Select>
+          <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by">
+            {Object.entries(SORTS).map(([id, { label }]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </div>
+
+      {visible.length > 0 ? (
+        <CandidateTable
+          candidates={visible}
+          activeId={openId}
+          onOpen={open}
+          actions={actions}
+          selection={selection}
+          showRole
+        />
+      ) : (
+        <EmptyState title="No one matches" description="Try a different search or filter." />
+      )}
+      <BulkBar selected={selection.selected} onClear={selection.clear} actions={actions} />
+    </Page>
   );
 }

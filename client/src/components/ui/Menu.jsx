@@ -103,9 +103,7 @@ export default function Menu({ trigger, align = "end", width = 224, children }) 
               width,
               visibility: pos ? "visible" : "hidden",
             }}
-            className={cn(
-              "z-50 p-1.5 bg-sheet rounded-2xl shadow-float",
-            )}
+            className="z-70 p-1.5 bg-sheet text-ink rounded-xl shadow-float"
             onClick={() => setOpen(false)}
           >
             {children}
@@ -127,13 +125,14 @@ export function MenuItem({
 }) {
   return (
     <button
+      type="button"
       role="menuitem"
       className={cn(
-        "w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[15px] text-left",
+        "w-full flex items-center gap-2.5 px-2.5 h-8.5 rounded-md text-[14.5px] text-left disabled:opacity-40 disabled:pointer-events-none",
         danger
           ? "text-danger hover:bg-danger-soft"
           : selected
-            ? "bg-hover text-ink font-medium"
+            ? "bg-hover text-ink font-semibold"
             : "text-ink hover:bg-hover",
         className,
       )}

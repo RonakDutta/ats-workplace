@@ -20,9 +20,7 @@ export default function InsightsPage() {
     <Page>
       <PageHeader title="Insights" />
       {data ? (
-        <Card>
-          <EmptyState title="Nothing to report yet" description="Score a few resumes and the patterns show up here." />
-        </Card>
+        <EmptyState title="Nothing to report yet" description="Score a few resumes and the patterns show up here." />
       ) : (
         <PageStatus failed={failed} what="your insights" onRetry={retry} />
       )}
@@ -38,25 +36,32 @@ function Insights({ totals, skillGaps, perDay }) {
   return (
     <Page>
       <PageHeader
-        title={topGap ? `${topGap.skill} is missing most often` : "Your candidates cover every skill"}
-        pageTitle="Insights"
-        intro={`Based on ${plural(totals.candidates, "resume")} with an average score of ${totals.average_score}.`}
+        title="Insights"
+        intro={
+          <>
+            <span className="font-semibold text-ink">
+              {topGap ? `${topGap.skill} is missing most often.` : "Your candidates cover every skill."}
+            </span>{" "}
+            {plural(totals.candidates, "resume")} scored, {totals.average_score} on average.
+          </>
+        }
       />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
         <Card title="Match quality" hint="How your candidates score">
           <BarList
             rows={SCORE_TIERS.map((tier) => ({
               label: tier.label,
               note: tier.range,
               value: totals[tier.id],
+              tone: tier.tone,
               total: totals.candidates,
             }))}
           />
         </Card>
 
         <Card title="Decisions" hint="Where everyone stands">
-          <BarList rows={STATUSES.map(({ id, label }) => ({ label, value: totals[id], total: totals.candidates }))} />
+          <BarList rows={STATUSES.map(({ id, label, tone }) => ({ label, tone, value: totals[id], total: totals.candidates }))} />
         </Card>
 
         {skillGaps.length > 0 && (
@@ -64,6 +69,7 @@ function Insights({ totals, skillGaps, perDay }) {
             <BarList
               rows={skillGaps.map(({ skill, missing, asked }) => ({
                 label: skill,
+                tone: "tone-pink",
                 value: missing,
                 total: asked,
                 text: `${missing} of ${asked}`,
@@ -84,14 +90,14 @@ function Insights({ totals, skillGaps, perDay }) {
 function BarList({ rows }) {
   return (
     <dl className="space-y-3">
-      {rows.map(({ label, note, value, total, text = value }) => (
+      {rows.map(({ label, note, tone, value, total, text = value }) => (
         <div key={label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem] items-center gap-4">
           <dt className="leading-tight break-words">
             {label}
             {note && <span className="block text-[14px] text-faint">{note}</span>}
           </dt>
           <dd className="contents">
-            <Bar value={value} max={total} label={`${label}: ${text}`} />
+            <Bar value={value} max={total} tone={tone} label={`${label}: ${text}`} />
             <span className="tabular-nums text-muted whitespace-nowrap">{text}</span>
           </dd>
         </div>
@@ -131,7 +137,7 @@ function DayChart({ days }) {
               <>
                 <span className="mb-1 tabular-nums text-muted">{count}</span>
                 <div
-                  className="bg-accent rounded-t-md group-hover:bg-accent-hover"
+                  className="tone-blue bg-tone-mark rounded-t-[3px] group-hover:bg-accent"
                   style={{ height: `${(count / max) * 80}%` }}
                 />
               </>

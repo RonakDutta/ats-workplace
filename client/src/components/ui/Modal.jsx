@@ -9,6 +9,7 @@ import { cn } from "../../lib/cn";
 export default function Modal({
   open,
   onClose,
+  label,
   labelledBy,
   describedBy,
   className,
@@ -65,7 +66,7 @@ export default function Modal({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-60 flex items-end sm:items-center justify-center p-0 sm:p-6">
+    <div className="fixed inset-0 z-60 flex items-end sm:items-center justify-center p-0 sm:p-6 print:hidden">
       <div
         className="absolute inset-0 bg-scrim"
         onClick={onClose}
@@ -75,12 +76,13 @@ export default function Modal({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
+        aria-label={label}
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         tabIndex={-1}
         className={cn(
-          "relative w-full sm:max-w-110 bg-sheet",
-          "rounded-t-3xl sm:rounded-3xl shadow-float focus:outline-none",
+          "relative w-full sm:max-w-md max-h-[90dvh] overflow-y-auto bg-sheet",
+          "rounded-t-2xl sm:rounded-xl shadow-float focus:outline-none",
           className,
         )}
       >

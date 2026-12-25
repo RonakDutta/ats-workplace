@@ -7,6 +7,8 @@ export const ConfirmContext = createContext(null);
  *
  *   const confirm = useConfirm();
  *   if (await confirm({ title: "Delete role" })) { ... }
+ *
+ * With `input: { label, value }` it asks for text and gives that back instead.
  */
 export function useConfirm() {
   const confirm = useContext(ConfirmContext);

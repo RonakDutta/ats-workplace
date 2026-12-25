@@ -8,14 +8,14 @@ export default function Evidence({ skills, evidence }) {
   }
 
   return (
-    <dl className="space-y-4 print:space-y-1.5">
+    <dl className="border-t border-line">
       {skills.map((skill) => {
         const quote = evidence?.find((item) => item.skill === skill)?.quote;
         return (
-          <div key={skill} className="grid gap-x-6 sm:grid-cols-[9rem_minmax(0,1fr)] break-inside-avoid">
+          <div key={skill} className="grid gap-x-5 gap-y-0.5 py-2.5 border-b border-line @md:grid-cols-[8.5rem_minmax(0,1fr)] break-inside-avoid print:py-1">
             <dt className="font-semibold">{skill}</dt>
             <dd className="text-muted break-words">
-              {quote ? <Highlight text={quote} words={[skill]} /> : "Found in the resume"}
+              {quote ? <Highlight text={quote} marks={[{ words: [skill], tone: "tone-green" }]} /> : "Found in the resume"}
             </dd>
           </div>
         );

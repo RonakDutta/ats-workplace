@@ -1,32 +1,35 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import toast from "react-hot-toast";
-import { RefreshCw } from "lucide-react";
+import { Plus } from "lucide-react";
+import Card, { Section } from "../components/Card";
 import Notice from "../components/Notice";
-import { Columns, Page, PageHeader } from "../components/Page";
-import Card from "../components/Card";
+import { Page, PageHeader } from "../components/Page";
 import PageStatus from "../components/PageStatus";
-import ScoreRing from "../components/ScoreRing";
-import Button from "../components/ui/Button";
+import Button, { ButtonLink } from "../components/ui/Button";
+import EmptyState from "../components/ui/EmptyState";
+import { SearchInput, Select } from "../components/ui/Field";
+import FilterChips from "../components/ui/FilterChips";
+import ProgressBar from "../components/ui/ProgressBar";
+import ViewToggle from "../components/ui/ViewToggle";
 import CheckForm from "../features/jobs/CheckForm";
-import ResumeCard from "../features/jobs/ResumeCard";
-import ResumeDrop from "../features/jobs/ResumeDrop";
+import JobBoard from "../features/jobs/JobBoard";
+import JobTable from "../features/jobs/JobTable";
+import useJobActions from "../features/jobs/useJobActions";
+import AddResumes from "../features/resumes/AddResumes";
+import useJobChecks from "../hooks/useJobChecks";
 import useLoad from "../hooks/useLoad";
-import { skillCoverage } from "../lib/candidates";
-import { cn } from "../lib/cn";
+import useStored from "../hooks/useStored";
+import { REFRESH, announce } from "../lib/events";
 import { plural } from "../lib/format";
-import { countGaps } from "../lib/jobs";
-import { tierFor } from "../lib/score";
+import { JOB_SORTS, STAGES, countByStage, countGaps, pendingChecks } from "../lib/jobs";
 import { firstName } from "../lib/session";
-import { scoringOptions } from "../lib/settings";
-import { errorMessage, getAllJobs, getResume, recheckJob } from "../services/api";
+import { getAllJobs, getAllResumes } from "../services/api";
 
 const load = async () => {
-  const [resume, jobs] = await Promise.all([getResume(), getAllJobs()]);
-  return { resume, jobs };
+  const [resumes, jobs] = await Promise.all([getAllResumes(), getAllJobs()]);
+  return { resumes, jobs };
 };
 
-/** Home for a job seeker: their resume, and how well it fits each job they saved. */
+/** Home for a job seeker: every job they saved, how well they fit, and how far they got. */
 export default function MyJobsPage() {
   const { data, failed, setData, retry } = useLoad(load);
   const name = firstName() || "there";
@@ -34,141 +37,144 @@ export default function MyJobsPage() {
   if (!data) {
     return (
       <Page>
-        <PageHeader title={`Hi ${name}`} pageTitle="My jobs" />
+        <PageHeader title="My jobs" />
         <PageStatus failed={failed} what="your jobs" onRetry={retry} />
       </Page>
     );
   }
 
-  const { resume, jobs } = data;
-  const reload = async () => {
-    const fresh = await load();
-    setData(() => fresh);
-  };
-
-  if (!resume) {
-    return (
-      <Page>
-        <PageHeader
-          title={`Hi ${name}, let's check your resume`}
-          pageTitle="My jobs"
-          intro="Add it once. Then paste any job to see your match, what is missing and what to fix first."
-        />
-        <ResumeDrop onSaved={reload} />
-      </Page>
-    );
+  const { resumes, jobs } = data;
+  if (jobs.length > 0) {
+    return <Tracker jobs={jobs} hasResume={resumes.length > 0} setJobs={(update) => setData((current) => ({ ...current, jobs: update(current.jobs) }))} />;
   }
-
   return (
     <Page>
-      <PageHeader title={headline(name, jobs)} pageTitle="My jobs" intro={introFor(jobs)} />
-      <Columns
-        side={
-          <>
-            <ResumeCard resume={resume} onSaved={reload} onDeleted={reload} />
-            {jobs.length > 1 && <Gaps jobs={jobs} />}
-          </>
+      <PageHeader
+        title={resumes.length > 0 ? `Your resume is ready, ${name}` : `Hi ${name}, let's check your resume`}
+        pageTitle="My jobs"
+        intro={
+          resumes.length > 0
+            ? "Paste a job you like and see how well you match."
+            : "Add it once. Then paste any job to see your match, what is missing and what to fix first."
         }
-      >
-        {jobs.length === 0 ? (
-          <Card title="Check your first job">
-            <CheckForm />
-          </Card>
-        ) : (
-          <JobList jobs={jobs} onChecked={reload} />
-        )}
-      </Columns>
+      />
+      {resumes.length > 0 ? (
+        <div className="max-w-3xl">
+          <CheckForm resumes={resumes} />
+        </div>
+      ) : (
+        <AddResumes onAdded={() => announce(REFRESH)} large title="Drop your resume here" />
+      )}
     </Page>
   );
 }
 
-function headline(name, [best]) {
-  if (!best) return `Hi ${name}, your resume is ready`;
-  if (tierFor(best.score).id === "strong") return `${best.title} looks like a great fit`;
-  return `Hi ${name}, here is where you stand`;
-}
+function Tracker({ jobs, hasResume, setJobs }) {
+  const { save } = useJobActions();
+  const [view, setView] = useStored("ats_job_view", "list");
+  const [stage, setStage] = useState("all");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("score");
 
-function introFor(jobs) {
-  if (jobs.length === 0) return "Paste a job you like and see how well you match.";
-  return `You have checked your resume against ${plural(jobs.length, "job")}. Best matches come first.`;
-}
+  const replace = (changed) => setJobs((list) => list.map((job) => (job.id === changed.id ? changed : job)));
+  const { progress, run } = useJobChecks(replace);
+  const checks = pendingChecks(jobs);
 
-function JobList({ jobs, onChecked }) {
-  const [checking, setChecking] = useState(false);
-  const outdated = jobs.filter((job) => job.is_outdated);
-
-  const recheckAll = async () => {
-    setChecking(true);
-    try {
-      for (const job of outdated) await recheckJob(job.id, scoringOptions());
-      toast.success(`${plural(outdated.length, "job")} checked again`);
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-    await onChecked().catch(() => {});
-    setChecking(false);
+  const changeStage = (job, next) => {
+    setJobs((list) => list.map((item) => (item.id === job.id ? { ...item, stage: next } : item)));
+    save(job, { stage: next });
   };
 
+  const term = query.trim().toLowerCase();
+  const visible = jobs
+    .filter((job) => (view === "board" || stage === "all" || job.stage === stage) && job.title.toLowerCase().includes(term))
+    .sort(JOB_SORTS[sort].compare);
+
   return (
-    <>
-      {outdated.length > 0 && (
+    <Page>
+      <PageHeader
+        title="My jobs"
+        intro={`${plural(jobs.length, "job")} checked against every resume you have.`}
+        actions={
+          <ButtonLink to="/check" variant="primary" className="lg:group-data-[sidebar=open]/app:hidden">
+            <Plus className="size-4" />
+            Check a job
+          </ButtonLink>
+        }
+      />
+
+      {!hasResume && (
+        <Notice action={<ButtonLink to="/resumes" size="sm">Add a resume</ButtonLink>}>
+          You have no resume right now, so these jobs cannot be scored.
+        </Notice>
+      )}
+      {progress && (
+        <Card className="mb-6">
+          <ProgressBar {...progress} />
+        </Card>
+      )}
+      {checks.length > 0 && !progress && (
         <Notice
           action={
-            <Button onClick={recheckAll} loading={checking}>
-              <RefreshCw className="size-4" />
-              {checking ? "Checking" : "Check again"}
+            <Button size="sm" onClick={() => run(checks)}>
+              Check now
             </Button>
           }
         >
-          You have a newer resume. {plural(outdated.length, "score is", "scores are")} from the old one.
+          {plural(checks.length, "score is", "scores are")} missing or out of date.
         </Notice>
       )}
-      <Card title="Your jobs" className="pb-3 sm:pb-4">
-        <ul className="-mx-3 space-y-1">
-          {jobs.map((job) => (
-            <JobItem key={job.id} job={job} />
-          ))}
-        </ul>
-      </Card>
-    </>
-  );
-}
 
-function JobItem({ job }) {
-  const tier = tierFor(job.score);
-  const coverage = skillCoverage(job);
-  const next = job.tips?.[0]?.title;
-  return (
-    <li className="relative flex items-center gap-4 sm:gap-5 p-3 rounded-2xl transition-colors duration-150 hover:bg-hover">
-      <ScoreRing score={job.score} />
-      <div className="flex-1 min-w-0">
-        <Link to={`/job/${job.id}`} className="text-[17px] font-semibold break-words after:absolute after:inset-0">
-          {job.title}
-        </Link>
-        <p className="text-[15px] text-muted">
-          <span className={cn("font-medium", tier.color)}>{tier.yourLabel}</span>
-          {coverage && ` · ${coverage} skills`}
-        </p>
-        {next && <p className="text-[15px] text-faint truncate">Next step: {next}</p>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-4">
+        {view === "list" && (
+          <FilterChips
+            label="Filter by stage"
+            options={[{ id: "all", label: "All" }, ...STAGES]}
+            counts={countByStage(jobs)}
+            value={stage}
+            onChange={setStage}
+          />
+        )}
+        <div className="flex flex-wrap items-center gap-2 @3xl:ml-auto">
+          <SearchInput label="Find a job" value={query} onChange={(event) => setQuery(event.target.value)} className="w-40" />
+          <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by">
+            {Object.entries(JOB_SORTS).map(([id, { label }]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </Select>
+          <ViewToggle value={view} onChange={setView} />
+        </div>
       </div>
-    </li>
+
+      {view === "board" ? (
+        <JobBoard jobs={visible} onStage={changeStage} />
+      ) : visible.length > 0 ? (
+        <JobTable jobs={visible} onStage={changeStage} />
+      ) : (
+        <EmptyState title="No job matches" description="Try another stage or a different search." />
+      )}
+
+      {jobs.length > 1 && <Gaps jobs={jobs} />}
+    </Page>
   );
 }
 
 /** Skills that would help with more than one saved job. */
 function Gaps({ jobs }) {
-  const gaps = countGaps(jobs).slice(0, 4);
+  const gaps = countGaps(jobs).slice(0, 8);
   if (gaps.length === 0) return null;
   return (
-    <Card title="Worth learning next" hint="Asked for by your jobs, not on your resume">
-      <ul className="space-y-3">
+    <Section title="Worth learning next" hint="Must-haves your jobs ask for that your best resume does not show" className="mt-12">
+      <ul className="flex flex-wrap gap-2">
         {gaps.map(({ skill, count }) => (
-          <li key={skill} className="flex justify-between gap-4">
-            <span className="font-medium">{skill}</span>
-            <span className="text-faint tabular-nums">{plural(count, "job")}</span>
+          <li key={skill} className="tone-pink swipe px-2 py-0.5 font-medium">
+            {skill}
+            {count > 1 && <span className="ml-1.5 text-[14px] font-normal">in {count} jobs</span>}
           </li>
         ))}
       </ul>
-    </Card>
+    </Section>
   );
 }

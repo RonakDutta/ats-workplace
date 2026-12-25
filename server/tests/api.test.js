@@ -12,7 +12,7 @@ let candidate;
 before(async () => {
   // The tables as they were before this version, with a row already in them.
   await pool.query(`
-    DROP TABLE IF EXISTS jobs, resumes, candidates, roles, users;
+    DROP TABLE IF EXISTS job_scores, jobs, resumes, candidates, roles, users;
     CREATE TABLE users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT, email TEXT UNIQUE, password TEXT);
     CREATE TABLE roles (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), title TEXT, description TEXT,
       user_id UUID REFERENCES users (id), created_at TIMESTAMP DEFAULT NOW());
@@ -62,7 +62,7 @@ test("signup checks its fields and login needs the right password", async () => 
 });
 
 test("every other route needs a valid token", async () => {
-  for (const path of ["/roles", "/candidates", "/metrics", "/jobs", "/resume"]) {
+  for (const path of ["/roles", "/candidates", "/metrics", "/jobs", "/resumes"]) {
     assert.equal((await request("GET", path)).status, 401);
   }
   assert.equal((await request("POST", "/analyze", { form: resumeForm(role.id, ["a.pdf"]) })).status, 401);
@@ -74,6 +74,7 @@ test("another user cannot see or change anything", async () => {
   const attempts = [
     ["GET", `/roles/${role.id}`],
     ["PUT", `/roles/${role.id}`, { body: ROLE }],
+    ["PATCH", `/roles/${role.id}`, { body: { title: "Mine" } }],
     ["DELETE", `/roles/${role.id}`],
     ["PATCH", `/candidates/${candidate.id}`, { body: { status: "rejected" } }],
     ["DELETE", `/candidates/${candidate.id}`],
@@ -131,6 +132,8 @@ test("roles come with counts and metrics add up", async () => {
   const roles = (await request("GET", "/roles", { token })).body;
   assert.equal(roles[0].candidate_count, 1);
   assert.equal(roles[0].shortlisted_count, 1);
+  assert.equal(roles[0].maybe_count, 0);
+  assert.equal(roles[0].rejected_count, 0);
   assert.equal(roles[0].average_score, 35);
 
   const { totals, skillGaps, perDay } = (await request("GET", "/metrics", { token })).body;
@@ -158,6 +161,16 @@ test("bad uploads and ids get a clear answer", async () => {
   assert.equal(big.body.error, "Each resume can be up to 10 MB.");
   assert.equal((await request("GET", "/roles/abc", { token })).status, 404);
   assert.equal((await request("POST", "/roles", { token, body: { title: " " } })).status, 400);
+});
+
+test("renaming a role keeps its description and its scores", async () => {
+  const { token } = owner;
+  const before = (await request("GET", `/roles/${role.id}`, { token })).body;
+  const renamed = await request("PATCH", `/roles/${role.id}`, { token, body: { title: " UI Engineer " } });
+  assert.equal(renamed.body.title, "UI Engineer");
+  assert.equal(renamed.body.description, before.role.description);
+  assert.equal(renamed.body.description_changed_at, before.role.description_changed_at);
+  assert.equal((await request("PATCH", `/roles/${role.id}`, { token, body: { title: " " } })).status, 400);
 });
 
 test("deleting a role deletes its candidates", async () => {

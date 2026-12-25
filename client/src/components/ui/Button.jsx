@@ -3,21 +3,22 @@ import { Link } from "react-router-dom";
 import { cn } from "../../lib/cn";
 
 const VARIANTS = {
-  primary: "bg-primary text-on-primary border-primary hover:bg-primary-hover hover:border-primary-hover",
+  primary: "bg-accent text-on-accent border-transparent hover:bg-accent-hover",
   secondary: "bg-sheet text-ink border-line-strong hover:bg-hover",
   ghost: "bg-transparent text-muted border-transparent hover:bg-hover hover:text-ink",
   danger: "bg-transparent text-danger border-transparent hover:bg-danger-soft",
-  solidDanger: "bg-danger text-sheet border-danger hover:opacity-90",
+  solidDanger: "bg-danger text-sheet border-transparent hover:opacity-90",
+  marker: "bg-marker text-on-tone border-transparent hover:brightness-95",
 };
 
 const SIZES = {
   sm: "h-8 px-2.5 text-[14px] gap-1.5",
-  md: "h-10 px-4 text-[15px] gap-2",
+  md: "h-9.5 px-3.5 text-[15px] gap-2",
 };
 
 function buttonClasses({ variant = "secondary", size = "md", className }) {
   return cn(
-    "inline-flex items-center justify-center rounded-xl border font-medium whitespace-nowrap",
+    "inline-flex items-center justify-center rounded-lg border font-semibold whitespace-nowrap",
     "transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none",
     VARIANTS[variant],
     SIZES[size],
@@ -41,4 +42,23 @@ export default function Button({ variant, size, loading, disabled, className, ty
 /** A link that looks like a button, for going somewhere rather than doing something. */
 export function ButtonLink({ variant, size, className, ...props }) {
   return <Link className={buttonClasses({ variant, size, className })} {...props} />;
+}
+
+/** A square button with only an icon. `label` is read out and shown on hover. */
+export function IconButton({ icon: Icon, label, className, type = "button", ...props }) {
+  return (
+    <button
+      type={type}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "inline-flex items-center justify-center size-8 shrink-0 rounded-md text-faint",
+        "transition-colors duration-150 hover:bg-fill hover:text-ink disabled:opacity-40 disabled:pointer-events-none",
+        className,
+      )}
+      {...props}
+    >
+      <Icon className="size-4.5" />
+    </button>
+  );
 }
