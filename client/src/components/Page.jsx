@@ -9,7 +9,7 @@ export function Page({ panel, children }) {
   return (
     <>
       <main className={cn("print:mr-0", panel && "xl:mr-[31rem]")}>
-        <div className="@container mx-auto w-full max-w-[80rem] pb-24 px-4 sm:px-8 print:p-0 print:max-w-none">
+        <div className="@container mx-auto w-full max-w-[80rem] pb-[max(6rem,calc(4.5rem+env(safe-area-inset-bottom,0px)))] px-4 sm:px-8 print:p-0 print:max-w-none">
           {children}
         </div>
       </main>
@@ -22,23 +22,23 @@ export function Page({ panel, children }) {
 export function PageHeader({ back, title, pageTitle, intro, actions }) {
   usePageTitle(pageTitle ?? title);
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-6 pb-6 sm:pt-9 print:p-0 print:pb-3">
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5 sm:gap-y-4 pt-5 pb-5 sm:pt-9 sm:pb-6 print:p-0 print:pb-3">
       <div className="min-w-0 max-w-full">
         {back && (
           <Link
             to={back.to}
-            className="inline-flex items-center gap-1 -ml-1 mb-2 text-[14px] text-faint hover:text-ink print:hidden"
+            className="inline-flex items-center gap-1 -ml-1 mb-1.5 sm:mb-2 min-h-9 pointer-fine:min-h-0 text-[14px] text-faint hover:text-ink print:hidden"
           >
-            <ChevronLeft className="size-4" />
-            {back.label}
+            <ChevronLeft className="size-4 shrink-0" />
+            <span className="truncate">{back.label}</span>
           </Link>
         )}
-        <h1 className="font-display text-[27px] sm:text-[32px] leading-[1.15] font-bold tracking-[-0.02em] break-words">
+        <h1 className="font-display text-[25px] sm:text-[32px] leading-[1.15] font-bold tracking-[-0.02em] break-words">
           {title}
         </h1>
         {intro && <div className="mt-1.5 text-muted max-w-[65ch]">{intro}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2 print:hidden">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 max-sm:w-full print:hidden">{actions}</div>}
     </header>
   );
 }
@@ -59,12 +59,12 @@ export function EditableTitle({ value, label, onSave }) {
         type="button"
         onClick={() => setDraft(value)}
         title={label}
-        className="group -mx-2 px-2 rounded-lg text-left hover:bg-hover"
+        className="group -mx-2 px-2 rounded-lg text-left hover:bg-hover max-w-full"
       >
         {value}
         <Pencil
           aria-label={label}
-          className="inline size-4.5 ml-3 text-faint opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 print:hidden"
+          className="inline size-4 sm:size-4.5 ml-2 sm:ml-3 text-faint opacity-0 pointer-coarse:opacity-50 group-hover:opacity-100 group-focus-visible:opacity-100 print:hidden"
         />
       </button>
     );
@@ -80,7 +80,7 @@ export function EditableTitle({ value, label, onSave }) {
         if (event.key === "Enter") finish();
         if (event.key === "Escape") setDraft(null);
       }}
-      className="w-[32rem] max-w-full -mx-2 px-2 rounded-lg bg-sheet outline-2 outline-accent"
+      className="w-full sm:w-[32rem] max-w-full -mx-2 px-2 rounded-lg bg-sheet outline-2 outline-accent"
     />
   );
 }
@@ -88,9 +88,9 @@ export function EditableTitle({ value, label, onSave }) {
 /** Main content on the left, supporting blocks on the right. One column on phones and paper. */
 export function Columns({ children, side }) {
   return (
-    <div className="grid grid-cols-1 gap-x-10 gap-y-8 items-start @4xl:grid-cols-[minmax(0,1fr)_23rem] print:block">
-      <div className="space-y-9 min-w-0 print:space-y-0">{children}</div>
-      <div className="space-y-6 min-w-0 print:space-y-0">{side}</div>
+    <div className="grid grid-cols-1 gap-x-10 gap-y-6 sm:gap-y-8 items-start @4xl:grid-cols-[minmax(0,1fr)_23rem] print:block">
+      <div className="space-y-7 sm:space-y-9 min-w-0 print:space-y-0">{children}</div>
+      <div className="space-y-5 sm:space-y-6 min-w-0 print:space-y-0">{side}</div>
     </div>
   );
 }

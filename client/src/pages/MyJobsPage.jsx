@@ -135,9 +135,9 @@ function Tracker({ jobs, hasResume, setJobs }) {
             onChange={setStage}
           />
         )}
-        <div className="flex flex-wrap items-center gap-2 @3xl:ml-auto">
-          <SearchInput label="Find a job" value={query} onChange={(event) => setQuery(event.target.value)} className="w-40" />
-          <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by">
+        <div className="flex flex-wrap items-center gap-2 w-full @3xl:w-auto @3xl:ml-auto">
+          <SearchInput label="Find a job" value={query} onChange={(event) => setQuery(event.target.value)} className="w-full sm:w-44" />
+          <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by" className="flex-1 min-w-32 sm:flex-none">
             {Object.entries(JOB_SORTS).map(([id, { label }]) => (
               <option key={id} value={id}>
                 {label}

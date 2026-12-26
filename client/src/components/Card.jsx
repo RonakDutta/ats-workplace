@@ -30,7 +30,7 @@ export default function Card({ title, hint, aside, className, children }) {
       title={title}
       hint={hint}
       aside={aside}
-      className={cn("rounded-xl border border-line p-5 print:rounded-none print:border-0 print:px-0", className)}
+      className={cn("rounded-xl border border-line p-4 sm:p-5 print:rounded-none print:border-0 print:px-0", className)}
     >
       {children}
     </Section>

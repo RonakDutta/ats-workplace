@@ -24,7 +24,7 @@ const TOAST_STYLE = {
   color: "var(--sheet)",
   borderRadius: "10px",
   fontSize: "15px",
-  maxWidth: "420px",
+  maxWidth: "min(420px, calc(100vw - 24px))",
 };
 
 function SignedIn() {
@@ -55,7 +55,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <ConfirmProvider>
-        <Toaster position="top-center" toastOptions={{ duration: 4000, style: TOAST_STYLE }} containerClassName="print:hidden" />
+        <Toaster
+          position="top-center"
+          toastOptions={{ duration: 4000, style: TOAST_STYLE }}
+          containerClassName="print:hidden"
+          containerStyle={{ top: "max(12px, env(safe-area-inset-top, 0px))" }}
+        />
         <Routes>
           <Route path="/auth" element={<AuthPage />} />
           <Route element={<SignedIn />}>

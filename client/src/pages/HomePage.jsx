@@ -70,7 +70,7 @@ function Overview({ roles, candidates, setData }) {
           candidates.length === 0 ? (
             "Your roles are ready for resumes."
           ) : (
-            <>
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-1">
               <Figure to="/candidates?status=new" tone="tone-blue" count={waiting.length}>
                 to review
               </Figure>
@@ -80,7 +80,7 @@ function Overview({ roles, candidates, setData }) {
               <Figure to="/candidates" tone="tone-grey" count={candidates.length}>
                 {candidates.length === 1 ? "resume" : "resumes"} in all
               </Figure>
-            </>
+            </div>
           )
         }
         actions={
@@ -115,7 +115,7 @@ function Overview({ roles, candidates, setData }) {
 
 function Figure({ to, tone, count, children }) {
   return (
-    <Link to={to} className={`${tone} group inline-flex items-center gap-2 mr-6 mt-1`}>
+    <Link to={to} className={`${tone} group inline-flex items-center gap-2 min-h-8 pointer-fine:min-h-0`}>
       <span className="swipe px-1.5 font-display text-[17px] font-bold tabular-nums">{count}</span>
       <span className="group-hover:underline underline-offset-3">{children}</span>
     </Link>
@@ -158,9 +158,14 @@ function RoleTable({ roles, candidates }) {
       title="Roles"
       aside={
         roles.length >= FILTER_FROM && (
-          <div className="flex flex-wrap gap-2">
-            <SearchInput label="Find a role" value={query} onChange={(event) => setQuery(event.target.value)} className="w-44" />
-            <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort roles by">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+            <SearchInput
+              label="Find a role"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="flex-1 min-w-36 sm:flex-none sm:w-44"
+            />
+            <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort roles by" className="shrink-0">
               {Object.entries(ROLE_SORTS).map(([id, { label }]) => (
                 <option key={id} value={id}>
                   {label}
@@ -198,8 +203,10 @@ function RoleTable({ roles, candidates }) {
                     <p className="text-[14px] text-faint truncate">
                       {plural(role.candidate_count, "resume")}
                       <span className="@max-lg:hidden">, added {formatDate(role.created_at)}</span>
-                      <span className="@lg:hidden">{role.new_count > 0 && `, ${role.new_count} to review`}</span>
                     </p>
+                    <div className="@lg:hidden mt-2">
+                      <PipelineBar role={role} />
+                    </div>
                   </Td>
                   <Td className="hidden @lg:table-cell">
                     <PipelineBar role={role} />

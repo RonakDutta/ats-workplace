@@ -34,8 +34,8 @@ export function ClickableRow({ onOpen, active, children }) {
 
 export function Checkbox({ label, className, ...props }) {
   return (
-    <label className="flex items-center justify-center size-8 -my-1 cursor-pointer">
-      <input type="checkbox" aria-label={label} className={cn("size-4 accent-accent cursor-pointer", className)} {...props} />
+    <label className="flex items-center justify-center size-10 pointer-fine:size-8 -my-1 -ml-1.5 pointer-fine:ml-0 cursor-pointer">
+      <input type="checkbox" aria-label={label} className={cn("size-4.5 pointer-fine:size-4 accent-accent cursor-pointer", className)} {...props} />
     </label>
   );
 }

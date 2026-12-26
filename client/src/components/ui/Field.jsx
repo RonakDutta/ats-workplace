@@ -14,7 +14,7 @@ export function Input({ className, invalid, ...props }) {
   return (
     <input
       aria-invalid={invalid || undefined}
-      className={cn(control(invalid), "w-full h-9.5 px-3 text-[16px] sm:text-[15px]", className)}
+      className={cn(control(invalid), "w-full h-11 pointer-fine:h-9.5 px-3 text-[16px] sm:text-[15px]", className)}
       {...props}
     />
   );
@@ -31,7 +31,12 @@ export function Textarea({ className, invalid, ...props }) {
 }
 
 export function Select({ className, ...props }) {
-  return <select className={cn(control(false), "h-9.5 pl-3 pr-8 text-[15px]", className)} {...props} />;
+  return (
+    <select
+      className={cn(control(false), "h-11 pointer-fine:h-9.5 pl-3 pr-8 text-[16px] sm:text-[15px]", className)}
+      {...props}
+    />
+  );
 }
 
 export function SearchInput({ label, className, ...props }) {
@@ -54,7 +59,7 @@ export function SecretInput({ what, ...props }) {
         type="button"
         onClick={() => setVisible(!visible)}
         aria-label={`${visible ? "Hide" : "Show"} ${what}`}
-        className="absolute right-1 top-[3px] size-8 rounded-md flex items-center justify-center text-faint hover:text-ink hover:bg-hover"
+        className="absolute right-1 top-1/2 -translate-y-1/2 size-9 pointer-fine:size-8 rounded-md flex items-center justify-center text-faint hover:text-ink hover:bg-hover"
       >
         <Icon className="size-4" />
       </button>

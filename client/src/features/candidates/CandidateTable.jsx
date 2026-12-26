@@ -22,7 +22,7 @@ export default function CandidateTable({ candidates, activeId, onOpen, actions, 
       <thead>
         <tr>
           {selection && (
-            <Th className="w-9 pr-1">
+            <Th className="w-10 pr-1">
               <Checkbox
                 label="Select everyone shown"
                 checked={candidates.every(({ id }) => selection.ids.includes(id))}
@@ -30,12 +30,12 @@ export default function CandidateTable({ candidates, activeId, onOpen, actions, 
               />
             </Th>
           )}
-          <Th className="w-16">Score</Th>
-          <Th>Name</Th>
+          <Th className="w-14 @md:w-16 pr-3 @md:pr-4">Score</Th>
+          <Th className="pr-0 @md:pr-4">Candidate</Th>
           {showRole && <Th className="hidden @3xl:table-cell">Role</Th>}
           <Th className="hidden @xl:table-cell w-40">Must-have skills</Th>
           <Th className="hidden @4xl:table-cell w-28">Experience</Th>
-          <Th className="@md:w-36">Decision</Th>
+          <Th className="hidden @md:table-cell @md:w-36">Decision</Th>
           <Th className="hidden @md:table-cell w-9 pr-0">
             <span className="sr-only">Actions</span>
           </Th>
@@ -48,7 +48,7 @@ export default function CandidateTable({ candidates, activeId, onOpen, actions, 
           return (
             <ClickableRow key={candidate.id} active={candidate.id === activeId} onOpen={() => onOpen(candidate.id)}>
               {selection && (
-                <Td className="pr-1">
+                <Td className="pr-1 align-top pt-3 @md:pt-2.5 @md:align-middle">
                   <Checkbox
                     label={`Select ${name}`}
                     checked={selection.ids.includes(candidate.id)}
@@ -56,20 +56,24 @@ export default function CandidateTable({ candidates, activeId, onOpen, actions, 
                   />
                 </Td>
               )}
-              <Td>
+              <Td className="pr-3 @md:pr-4 align-top pt-3 @md:pt-2.5 @md:align-middle">
                 <Score value={candidate.score} />
               </Td>
-              <Td className="max-w-0 w-full">
+              <Td className="max-w-0 w-full pr-0 @md:pr-4">
                 <button
                   type="button"
                   onClick={() => onOpen(candidate.id)}
-                  className="block max-w-full @md:truncate font-semibold text-left group-hover:text-accent"
+                  className="block max-w-full @md:truncate font-semibold text-left leading-snug group-hover:text-accent break-words"
                 >
                   {name}
                 </button>
                 <p className={cn("text-[14px] text-faint truncate", showRole ? "@3xl:hidden" : "@4xl:hidden")}>
                   {(showRole ? candidate.role_title : years) ?? "Experience not found"}
                 </p>
+                <div className="@md:hidden mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <DecisionMenu candidate={candidate} onChange={actions.setStatus} />
+                  <SkillTicks matched={candidate.matched_skills} missing={candidate.missing_skills} />
+                </div>
               </Td>
               {showRole && (
                 <Td className="hidden @3xl:table-cell text-muted">
@@ -80,7 +84,7 @@ export default function CandidateTable({ candidates, activeId, onOpen, actions, 
                 <SkillTicks matched={candidate.matched_skills} missing={candidate.missing_skills} />
               </Td>
               <Td className="hidden @4xl:table-cell text-muted whitespace-nowrap">{years ?? <span className="text-faint">Not found</span>}</Td>
-              <Td>
+              <Td className="hidden @md:table-cell">
                 <DecisionMenu candidate={candidate} onChange={actions.setStatus} />
               </Td>
               <Td className="hidden @md:table-cell pr-0">

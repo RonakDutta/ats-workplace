@@ -43,7 +43,7 @@ export function ConfirmProvider({ children }) {
         labelledBy="confirm-title"
         describedBy={request?.description ? "confirm-description" : undefined}
       >
-        <form onSubmit={handleSubmit} className="p-6">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6">
           <h2 id="confirm-title" className="font-display text-[20px] leading-snug font-bold break-words">
             {request?.title}
           </h2>
@@ -66,8 +66,8 @@ export function ConfirmProvider({ children }) {
               </Field>
             </div>
           )}
-          <div className="flex justify-end gap-2 mt-6">
-            <Button variant="ghost" onClick={cancel}>
+          <div className="flex flex-wrap-reverse sm:flex-nowrap justify-end gap-2 mt-6">
+            <Button variant="ghost" onClick={cancel} className="flex-1 sm:flex-none">
               {request?.cancelLabel}
             </Button>
             <Button
@@ -75,6 +75,7 @@ export function ConfirmProvider({ children }) {
               data-autofocus={request?.input ? undefined : true}
               variant={request?.destructive ? "solidDanger" : "primary"}
               disabled={Boolean(request?.input) && !text.trim()}
+              className="flex-1 sm:flex-none"
             >
               {request?.confirmLabel}
             </Button>

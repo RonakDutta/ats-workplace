@@ -140,14 +140,14 @@ function Role({ role, candidates, setData }) {
                 <Download className="size-4" />
                 Export
               </Button>
-              <Button variant={queue.length > 0 ? "secondary" : "primary"} onClick={browse} disabled={busy}>
+              <Button variant={queue.length > 0 ? "secondary" : "primary"} onClick={browse} disabled={busy} className="flex-1 sm:flex-none">
                 <Upload className="size-4" />
                 Add resumes
               </Button>
               <Menu
                 width={190}
                 trigger={(props) => (
-                  <Button {...props} aria-label="More actions" className="px-2">
+                  <Button {...props} aria-label="More actions" className="px-2.5 sm:px-2">
                     <MoreHorizontal className="size-5" />
                   </Button>
                 )}
@@ -225,14 +225,14 @@ function Role({ role, candidates, setData }) {
                   onChange={setStatus}
                 />
               )}
-              <div className="flex flex-wrap items-center gap-2 @3xl:ml-auto">
+              <div className="flex flex-wrap items-center gap-2 w-full @3xl:w-auto @3xl:ml-auto">
                 <SearchInput
                   label="Name or skill"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  className="w-44"
+                  className="w-full sm:w-44"
                 />
-                <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by">
+                <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by" className="flex-1 min-w-32 sm:flex-none">
                   {Object.entries(SORTS).map(([id, { label }]) => (
                     <option key={id} value={id}>
                       {label}

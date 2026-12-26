@@ -56,14 +56,14 @@ function Everyone({ candidates, setList }) {
           value={status}
           onChange={(value) => setParams(value === "all" ? {} : { status: value }, { replace: true })}
         />
-        <div className="flex flex-wrap gap-2 @3xl:ml-auto">
+        <div className="flex flex-wrap gap-2 w-full @3xl:w-auto @3xl:ml-auto">
           <SearchInput
             label="Name, role or skill"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="w-52"
+            className="w-full sm:w-52"
           />
-          <Select value={tier} onChange={(event) => setTier(event.target.value)} aria-label="Match">
+          <Select value={tier} onChange={(event) => setTier(event.target.value)} aria-label="Match" className="flex-1 min-w-0 sm:flex-none">
             <option value="all">Any match</option>
             {SCORE_TIERS.map(({ id, label }) => (
               <option key={id} value={id}>
@@ -71,7 +71,7 @@ function Everyone({ candidates, setList }) {
               </option>
             ))}
           </Select>
-          <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by">
+          <Select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort by" className="flex-1 min-w-0 sm:flex-none">
             {Object.entries(SORTS).map(([id, { label }]) => (
               <option key={id} value={id}>
                 {label}

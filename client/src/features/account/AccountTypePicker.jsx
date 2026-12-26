@@ -15,7 +15,8 @@ export default function AccountTypePicker({ value, onChange, disabled, stacked }
         <label
           key={type}
           className={cn(
-            "flex flex-col gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors duration-150",
+            "flex flex-row items-center gap-3 p-3.5 sm:p-4 rounded-xl border-2 cursor-pointer transition-colors duration-150",
+            !stacked && "sm:flex-col sm:items-start",
             "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
             value === type ? "border-accent bg-accent-soft" : "border-line hover:border-line-strong",
           )}
@@ -28,8 +29,8 @@ export default function AccountTypePicker({ value, onChange, disabled, stacked }
             onChange={() => onChange(type)}
             className="sr-only"
           />
-          <Icon className={cn("size-5", value === type ? "text-accent" : "text-faint")} />
-          <span>
+          <Icon className={cn("size-5 shrink-0", value === type ? "text-accent" : "text-faint")} />
+          <span className="min-w-0">
             <span className="block font-semibold leading-snug">{label}</span>
             <span className="block text-[14px] text-muted">{detail}</span>
           </span>

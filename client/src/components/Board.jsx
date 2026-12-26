@@ -17,8 +17,8 @@ export default function Board({ columns, items, columnOf, onMove, renderCard, em
   };
 
   return (
-    <div className="-mx-4 sm:-mx-8 px-4 sm:px-8 overflow-x-auto snap-x scroll-px-4 pb-4">
-      <div className="grid grid-flow-col auto-cols-[minmax(13rem,1fr)] gap-3 items-stretch">
+    <div className="-mx-4 sm:-mx-8 px-4 sm:px-8 overflow-x-auto overscroll-x-contain snap-x snap-proximity scroll-px-4 sm:scroll-px-8 pb-4">
+      <div className="grid grid-flow-col auto-cols-[minmax(min(16.5rem,82vw),1fr)] sm:auto-cols-[minmax(14rem,1fr)] gap-3 items-stretch">
         {columns.map((column) => {
           const cards = items.filter((item) => columnOf(item) === column.id);
           const target = over === column.id && dragged && columnOf(dragged) !== column.id;

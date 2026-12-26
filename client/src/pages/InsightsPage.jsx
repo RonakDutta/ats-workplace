@@ -89,16 +89,19 @@ function Insights({ totals, skillGaps, perDay }) {
 /** Each bar is filled by its share of `total`, so half full means half of them. */
 function BarList({ rows }) {
   return (
-    <dl className="space-y-3">
+    <dl className="space-y-3.5 sm:space-y-3">
       {rows.map(({ label, note, tone, value, total, text = value }) => (
-        <div key={label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem] items-center gap-4">
-          <dt className="leading-tight break-words">
+        <div
+          key={label}
+          className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 items-center sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem] sm:gap-4"
+        >
+          <dt className="leading-tight break-words min-w-0">
             {label}
-            {note && <span className="block text-[14px] text-faint">{note}</span>}
+            {note && <span className="ml-1.5 sm:ml-0 sm:block text-[13.5px] sm:text-[14px] text-faint">{note}</span>}
           </dt>
-          <dd className="contents">
+          <dd className="tabular-nums text-muted whitespace-nowrap sm:order-3">{text}</dd>
+          <dd className="col-span-2 sm:col-span-1 sm:order-2">
             <Bar value={value} max={total} tone={tone} label={`${label}: ${text}`} />
-            <span className="tabular-nums text-muted whitespace-nowrap">{text}</span>
           </dd>
         </div>
       ))}
@@ -129,28 +132,30 @@ function fillDays(rows) {
 function DayChart({ days }) {
   const max = Math.max(1, ...days.map((day) => day.count));
   return (
-    <ol className="flex gap-1.5 sm:gap-2.5">
-      {days.map(({ key, day, label, count }) => (
-        <li key={key} title={`${label}: ${plural(count, "resume")}`} className="group flex-1 max-w-10 text-center text-[13px]">
-          <div className="flex flex-col justify-end h-32 border-b border-line-strong">
-            {count > 0 && (
-              <>
-                <span className="mb-1 tabular-nums text-muted">{count}</span>
-                <div
-                  className="tone-blue bg-tone-mark rounded-t-[3px] group-hover:bg-accent"
-                  style={{ height: `${(count / max) * 80}%` }}
-                />
-              </>
-            )}
-          </div>
-          <span className="block mt-1.5 text-faint tabular-nums">
-            <span className="sr-only">
-              {label}: {count}
+    <div className="overflow-x-auto overscroll-x-contain pb-1 -mx-1 px-1">
+      <ol className="flex gap-1.5 sm:gap-2.5 min-w-[22rem] sm:min-w-0">
+        {days.map(({ key, day, label, count }) => (
+          <li key={key} title={`${label}: ${plural(count, "resume")}`} className="group flex-1 min-w-5 max-w-10 text-center text-[12.5px] sm:text-[13px]">
+            <div className="flex flex-col justify-end h-32 border-b border-line-strong">
+              {count > 0 && (
+                <>
+                  <span className="mb-1 tabular-nums text-muted">{count}</span>
+                  <div
+                    className="tone-blue bg-tone-mark rounded-t-[3px] group-hover:bg-accent"
+                    style={{ height: `${(count / max) * 80}%` }}
+                  />
+                </>
+              )}
+            </div>
+            <span className="block mt-1.5 text-faint tabular-nums">
+              <span className="sr-only">
+                {label}: {count}
+              </span>
+              <span aria-hidden="true">{day}</span>
             </span>
-            <span aria-hidden="true">{day}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

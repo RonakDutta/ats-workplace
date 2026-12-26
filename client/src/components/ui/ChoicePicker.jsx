@@ -8,10 +8,14 @@ import { cn } from "../../lib/cn";
  * The chosen one is marked with its highlighter. Each option is `{ id, label, tone }`.
  */
 
-/** All options side by side, joined into one control. */
+/** All options side by side on wider screens, or tidy wrapped pills on narrow ones. */
 export function ChoiceGroup({ label, options, value, onChange }) {
   return (
-    <div role="group" aria-label={label} className="flex w-fit max-w-full flex-wrap rounded-lg border border-line-strong overflow-hidden">
+    <div
+      role="group"
+      aria-label={label}
+      className="flex flex-wrap gap-1.5 sm:gap-0 sm:w-fit max-w-full sm:rounded-lg sm:border sm:border-line-strong sm:overflow-hidden"
+    >
       {options.map((option) => (
         <button
           key={option.id}
@@ -19,9 +23,11 @@ export function ChoiceGroup({ label, options, value, onChange }) {
           aria-pressed={option.id === value}
           onClick={() => onChange(option.id)}
           className={cn(
-            "h-9 px-2.5 sm:px-3.5 -ml-px border-l border-line-strong text-[14px] sm:text-[14.5px] transition-colors duration-150 focus-visible:-outline-offset-2",
+            "min-h-9.5 sm:h-9 px-3 sm:px-3.5 rounded-lg sm:rounded-none border sm:border-0 sm:-ml-px sm:border-l text-[14px] sm:text-[14.5px] whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2",
             option.tone,
-            option.id === value ? "bg-tone text-on-tone font-bold" : "text-muted font-medium hover:bg-hover hover:text-ink",
+            option.id === value
+              ? "bg-tone text-on-tone border-transparent font-bold"
+              : "text-muted border-line-strong font-medium hover:bg-hover hover:text-ink",
           )}
         >
           {option.label}
@@ -41,7 +47,7 @@ export function ChoiceMenu({ label, options, value, onChange, text }) {
           {...props}
           type="button"
           aria-label={`${label}: ${find(options, value).label}`}
-          className="group/choice inline-flex items-center gap-1 h-8 rounded-md whitespace-nowrap"
+          className="group/choice inline-flex items-center gap-1 min-h-9 pointer-fine:min-h-8 px-1 -mx-1 rounded-md whitespace-nowrap"
         >
           {text ? <span className="text-[14px] text-muted">{text}</span> : <ChoiceLabel options={options} value={value} />}
           <ChevronDown className="size-4 text-faint group-hover/choice:text-ink" />

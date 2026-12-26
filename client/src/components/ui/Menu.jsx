@@ -18,20 +18,22 @@ export default function Menu({ trigger, align = "end", width = 224, children }) 
     if (!anchor) return;
 
     const rect = anchor.getBoundingClientRect();
+    const effectiveWidth = Math.min(width, window.innerWidth - EDGE * 2);
     const panelHeight = panelRef.current?.offsetHeight ?? 0;
     const roomBelow = window.innerHeight - rect.bottom;
     const flipUp =
       panelHeight > 0 &&
       roomBelow < panelHeight + GAP + EDGE &&
-      rect.top > panelHeight + GAP + EDGE;
+      rect.top > roomBelow;
 
-    const rawLeft = align === "end" ? rect.right - width : rect.left;
+    const rawLeft = align === "end" ? rect.right - effectiveWidth : rect.left;
+    const rawTop = flipUp ? rect.top - panelHeight - GAP : rect.bottom + GAP;
 
     setPos({
-      top: flipUp ? rect.top - panelHeight - GAP : rect.bottom + GAP,
+      top: Math.max(EDGE, Math.min(rawTop, Math.max(EDGE, window.innerHeight - panelHeight - EDGE))),
       left: Math.min(
         Math.max(EDGE, rawLeft),
-        Math.max(EDGE, window.innerWidth - width - EDGE),
+        Math.max(EDGE, window.innerWidth - effectiveWidth - EDGE),
       ),
     });
   }, [align, width]);
@@ -101,9 +103,11 @@ export default function Menu({ trigger, align = "end", width = 224, children }) 
               top: pos?.top ?? -9999,
               left: pos?.left ?? -9999,
               width,
+              maxWidth: "calc(100vw - 16px)",
+              maxHeight: "min(65dvh, 26rem)",
               visibility: pos ? "visible" : "hidden",
             }}
-            className="z-70 p-1.5 bg-sheet text-ink rounded-xl shadow-float"
+            className="z-70 p-1.5 overflow-y-auto overscroll-contain bg-sheet text-ink rounded-xl shadow-float"
             onClick={() => setOpen(false)}
           >
             {children}
@@ -128,7 +132,7 @@ export function MenuItem({
       type="button"
       role="menuitem"
       className={cn(
-        "w-full flex items-center gap-2.5 px-2.5 h-8.5 rounded-md text-[14.5px] text-left disabled:opacity-40 disabled:pointer-events-none",
+        "w-full flex items-center gap-2.5 px-2.5 min-h-11 pointer-fine:min-h-8.5 rounded-md text-[14.5px] text-left disabled:opacity-40 disabled:pointer-events-none",
         danger
           ? "text-danger hover:bg-danger-soft"
           : selected

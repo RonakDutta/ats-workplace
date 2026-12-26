@@ -14,10 +14,10 @@ export default function ScoreBreakdown({ breakdown }) {
       {parts.map(({ label, value, share }) => (
         <div key={label}>
           <div className="flex justify-between gap-4 mb-1.5">
-            <dt>
-              {label} <span className="text-faint">counts for {share}%</span>
+            <dt className="min-w-0">
+              {label} <span className="text-faint whitespace-nowrap">counts for {share}%</span>
             </dt>
-            <dd className="font-semibold tabular-nums">{value}</dd>
+            <dd className="font-semibold tabular-nums shrink-0">{value}</dd>
           </div>
           <Bar value={value} label={`${label}: ${value} out of 100`} />
         </div>

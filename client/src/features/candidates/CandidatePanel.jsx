@@ -44,11 +44,11 @@ export default function CandidatePanel({ candidate, list, onOpen, onClose, actio
 
   return (
     <SidePanel label={`Report for ${displayName(candidate)}`} onClose={onClose}>
-      <div className="flex items-center gap-1 h-13 px-4 border-b border-line shrink-0">
+      <div className="flex items-center gap-0.5 sm:gap-1 min-h-13 pt-[env(safe-area-inset-top,0px)] px-2 sm:px-4 border-b border-line shrink-0">
         <IconButton icon={ChevronUp} label="Previous (K)" disabled={!previous} onClick={() => onOpen(previous?.id)} />
         <IconButton icon={ChevronDown} label="Next (J)" disabled={!next} onClick={() => onOpen(next?.id)} />
         {index !== -1 && (
-          <span className="ml-1 text-[14px] text-faint tabular-nums">
+          <span className="ml-1 text-[14px] text-faint tabular-nums whitespace-nowrap">
             {index + 1} of {list.length}
           </span>
         )}
@@ -58,7 +58,7 @@ export default function CandidatePanel({ candidate, list, onOpen, onClose, actio
         <IconButton icon={X} label="Close (Esc)" onClick={onClose} />
       </div>
 
-      <div key={candidate.id} className="@container flex-1 overflow-y-auto [scrollbar-gutter:stable] px-5 sm:px-6 py-5">
+      <div key={candidate.id} className="@container flex-1 overflow-y-auto overscroll-contain sm:[scrollbar-gutter:stable] px-4 sm:px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]">
         <h2 className="font-display text-[25px] leading-tight font-bold tracking-tight break-words">{displayName(candidate)}</h2>
         <p className="text-muted">For {candidate.role_title}</p>
         <Contact candidate={candidate} />
@@ -75,7 +75,7 @@ export default function CandidatePanel({ candidate, list, onOpen, onClose, actio
         </div>
       </div>
 
-      <p className="hidden sm:flex gap-4 px-6 py-2.5 border-t border-line text-[13px] text-faint">
+      <p className="hidden pointer-fine:sm:flex gap-4 px-6 py-2.5 border-t border-line text-[13px] text-faint">
         <Keys keys={["J", "K"]}>Next, previous</Keys>
         <Keys keys={["S"]}>Shortlist</Keys>
         <Keys keys={["M"]}>Maybe</Keys>

@@ -15,9 +15,9 @@ const MIN_PASSWORD = 6;
 export default function AuthPage() {
   return (
     <div data-dark-edge className="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="flex flex-col px-6 sm:px-12 py-7">
+      <div className="flex flex-col px-5 sm:px-12 py-6 sm:py-7 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]">
         <Logo />
-        <main className="flex-1 flex items-center py-12">
+        <main className="flex-1 flex items-start lg:items-center pt-7 pb-6 sm:py-12">
           <div className="w-full max-w-md mx-auto">
             <AuthForm />
           </div>
@@ -81,7 +81,7 @@ function AuthForm() {
 
   return (
     <>
-      <h1 className="font-display text-[38px] leading-[1.08] font-bold tracking-[-0.025em]">
+      <h1 className="font-display text-[30px] sm:text-[38px] leading-[1.08] font-bold tracking-[-0.025em]">
         {isSignup ? "Create your account" : "See how well a resume fits the job"}
       </h1>
       <p className="mt-3 text-[16px] text-muted">

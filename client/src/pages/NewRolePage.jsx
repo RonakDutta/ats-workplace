@@ -109,7 +109,7 @@ export default function NewRolePage() {
                   error={errors.description}
                   hint="Put extras under a heading such as Nice to have, and they will count for less."
                 >
-                  <Textarea className="min-h-[55vh]" {...fieldProps("description")} />
+                  <Textarea className="min-h-48 sm:min-h-[52dvh]" {...fieldProps("description")} />
                 </Field>
             </div>
           </Columns>

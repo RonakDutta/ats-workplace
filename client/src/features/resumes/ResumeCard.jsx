@@ -12,7 +12,7 @@ export default function ResumeCard({ resume, bestFor, onOpen }) {
 
   return (
     <article className="relative flex flex-col rounded-xl border border-line bg-sheet overflow-hidden group">
-      <div aria-hidden="true" className="h-56 px-7 pt-6 overflow-hidden bg-sunken border-b border-line">
+      <div aria-hidden="true" className="h-44 sm:h-56 px-5 sm:px-7 pt-5 sm:pt-6 overflow-hidden bg-sunken border-b border-line">
         <div className="h-full px-5 pt-4 overflow-hidden bg-white text-[#17193a] shadow-paper rounded-t-sm transition-transform duration-150 group-hover:-translate-y-1">
           <p className="whitespace-pre-line text-[8.5px] leading-[1.65] break-words">
             <Highlight text={resume.excerpt} marks={[{ words: resume.skills, tone: "tone-green" }]} />

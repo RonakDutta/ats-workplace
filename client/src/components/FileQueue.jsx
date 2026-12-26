@@ -14,7 +14,7 @@ export default function FileQueue({ files, problems = [], onRemove, disabled }) 
           <li key={file.name} className="flex items-center gap-3 min-h-11 py-1.5 border-b border-line">
             <div className="flex-1 min-w-0">
               <p className="truncate font-medium">{file.name}</p>
-              {problem && <p className="text-[14px] text-danger">{problem.reason}</p>}
+              {problem && <p className="text-[14px] text-danger break-words">{problem.reason}</p>}
             </div>
             <span className="text-[14px] text-faint tabular-nums shrink-0">{formatSize(file.size)}</span>
             <IconButton icon={X} label={`Remove ${file.name}`} onClick={() => onRemove(file)} disabled={disabled} />
@@ -31,7 +31,7 @@ export function DropArea({ isDragActive, onBrowse, disabled, large, title = "Dro
     <div
       className={cn(
         "flex flex-col items-center justify-center text-center rounded-xl border-2 border-dashed transition-colors duration-150",
-        large ? "px-6 py-16" : "px-5 py-7",
+        large ? "px-5 py-11 sm:px-6 sm:py-16" : "px-4 py-6 sm:px-5 sm:py-7",
         isDragActive ? "tone-yellow border-tone-mark bg-tone-soft" : "border-line-strong bg-sunken",
       )}
     >
@@ -52,7 +52,7 @@ export function DropOverlay({ visible }) {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-60 bg-scrim flex items-center justify-center p-6 pointer-events-none">
-      <p className="tone-yellow swipe px-8 py-5 font-display text-[26px] font-bold">Let go to add these resumes</p>
+      <p className="tone-yellow swipe px-6 sm:px-8 py-4 sm:py-5 font-display text-[20px] sm:text-[26px] font-bold text-center">Let go to add these resumes</p>
     </div>
   );
 }

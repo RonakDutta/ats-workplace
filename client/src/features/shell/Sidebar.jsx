@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronsUpDown, LogOut, MoreHorizontal, PanelLeftClose, Plus, Repeat, Search, Settings } from "lucide-react";
+import { ChevronsUpDown, LogOut, MoreHorizontal, PanelLeftClose, Plus, Repeat, Search, Settings, X } from "lucide-react";
 import Logo from "../../components/Logo";
 import { ButtonLink, IconButton } from "../../components/ui/Button";
 import Menu, { MenuItem, MenuSeparator } from "../../components/ui/Menu";
@@ -17,21 +17,31 @@ const SIDE_BUTTON = "text-side-muted hover:bg-side-active hover:text-side-ink";
 
 const linkClasses = ({ isActive }) =>
   cn(
-    "flex items-center gap-2.5 min-h-8.5 px-2.5 rounded-lg font-medium transition-colors duration-150",
+    "flex items-center gap-2.5 min-h-11 pointer-fine:min-h-8.5 px-2.5 rounded-lg font-medium transition-colors duration-150",
     isActive ? "bg-side-active text-side-ink" : "text-side-muted hover:bg-side-hover hover:text-side-ink",
   );
 
 /** Navigation, with every role or job one click away. `data` is null while it loads. */
-export default function Sidebar({ data, onSearch, onHide }) {
+export default function Sidebar({ data, onSearch, onHide, inDrawer }) {
   const { links, action } = NAVIGATION[getAccountType()];
 
   return (
-    <div className="@container on-side flex flex-col h-full bg-side text-side-ink">
+    <div
+      className={cn(
+        "on-side flex flex-col h-full bg-side text-side-ink",
+        inDrawer && "pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)]",
+      )}
+    >
       <div className="flex items-center justify-between h-15 pl-4 pr-2 shrink-0">
         <Link to="/" aria-label="ATS Workplace, home" className="rounded-lg">
           <Logo />
         </Link>
-        <IconButton icon={PanelLeftClose} label="Hide sidebar" onClick={onHide} className={SIDE_BUTTON} />
+        <IconButton
+          icon={inDrawer ? X : PanelLeftClose}
+          label={inDrawer ? "Close menu" : "Hide sidebar"}
+          onClick={onHide}
+          className={SIDE_BUTTON}
+        />
       </div>
 
       <div className="px-3 pb-3 space-y-2 shrink-0">
@@ -42,28 +52,25 @@ export default function Sidebar({ data, onSearch, onHide }) {
         <button
           type="button"
           onClick={onSearch}
-          className="w-full flex items-center gap-2.5 h-9 px-2.5 rounded-lg border border-side-line text-side-muted hover:bg-side-hover hover:text-side-ink"
+          className="w-full flex items-center gap-2.5 h-11 pointer-fine:h-9 px-2.5 rounded-lg border border-side-line text-side-muted hover:bg-side-hover hover:text-side-ink"
         >
           <Search className="size-4" />
           Search
-          <kbd className="ml-auto font-sans text-[13px]">Ctrl K</kbd>
+          <kbd className="hidden pointer-fine:inline ml-auto font-sans text-[13px]">Ctrl K</kbd>
         </button>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pl-3 pb-4 [scrollbar-width:thin] [scrollbar-color:var(--side-active)_transparent]">
-        {/* A fixed width, so the scrollbar of a long list lands in the margin and moves nothing. */}
-        <div className="w-[calc(100cqw-1.5rem)]">
-          <nav aria-label="Main" className="space-y-0.5">
-            {links.map(({ to, label, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end} className={linkClasses}>
-                <Icon className="size-4.5 shrink-0" />
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-          {data?.roles && <RoleLinks roles={data.roles} />}
-          {data?.jobs && <JobLinks jobs={data.jobs} />}
-        </div>
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 pb-4 [scrollbar-width:thin] [scrollbar-color:var(--side-active)_transparent]">
+        <nav aria-label="Main" className="space-y-0.5">
+          {links.map(({ to, label, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end} className={linkClasses}>
+              <Icon className="size-4.5 shrink-0" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        {data?.roles && <RoleLinks roles={data.roles} />}
+        {data?.jobs && <JobLinks jobs={data.jobs} />}
       </div>
 
       <AccountMenu />
@@ -80,7 +87,7 @@ function LinkList({ title, add, empty, children }) {
           to={add.to}
           aria-label={add.label}
           title={add.label}
-          className={cn("flex items-center justify-center size-7 rounded-md", SIDE_BUTTON)}
+          className={cn("flex items-center justify-center size-10 pointer-fine:size-7 rounded-md", SIDE_BUTTON)}
         >
           <Plus className="size-4" />
         </Link>
@@ -102,7 +109,7 @@ const MENU_HIDDEN =
 function ItemLink({ to, title, badge, menu }) {
   return (
     <li className="relative group/item">
-      <NavLink to={to} title={title} className={(state) => cn(linkClasses(state), "pr-9", MENU_HIDDEN)}>
+      <NavLink to={to} title={title} className={(state) => cn(linkClasses(state), "pr-11 pointer-fine:pr-9", MENU_HIDDEN)}>
         <span className="truncate flex-1">{title}</span>
         {badge && (
           <span className="pointer-fine:group-hover/item:hidden pointer-fine:group-focus-within/item:hidden pointer-fine:group-has-aria-expanded/item:hidden">
@@ -110,11 +117,11 @@ function ItemLink({ to, title, badge, menu }) {
           </span>
         )}
       </NavLink>
-      <span className="absolute right-1 top-1/2 -translate-y-1/2 pointer-fine:opacity-0 group-hover/item:opacity-100 focus-within:opacity-100 has-aria-expanded:opacity-100">
+      <span className="absolute right-0.5 pointer-fine:right-1 top-1/2 -translate-y-1/2 pointer-fine:opacity-0 group-hover/item:opacity-100 focus-within:opacity-100 has-aria-expanded:opacity-100">
         <Menu
           width={190}
           trigger={(props) => (
-            <IconButton {...props} icon={MoreHorizontal} label={`Actions for ${title}`} className={cn("size-7", SIDE_BUTTON)} />
+            <IconButton {...props} icon={MoreHorizontal} label={`Actions for ${title}`} className={cn("size-10 pointer-fine:size-7", SIDE_BUTTON)} />
           )}
         >
           {menu}

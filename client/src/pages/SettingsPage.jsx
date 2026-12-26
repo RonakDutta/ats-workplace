@@ -84,7 +84,7 @@ function Strictness() {
           onChange={(event) => change(Number(event.target.value))}
           aria-label="Share of the score that comes from skills"
           aria-valuetext={`${value} percent skills`}
-          className="w-full accent-accent cursor-pointer"
+          className="w-full h-8 accent-accent cursor-pointer"
         />
         <div className="flex justify-between text-[15px] tabular-nums">
           <span>Skills {value}%</span>

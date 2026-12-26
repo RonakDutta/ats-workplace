@@ -18,13 +18,13 @@ export default function BulkBar({ selected, onClear, actions, compareIn }) {
   };
 
   return (
-    <div className="sticky bottom-4 z-20 flex justify-center mt-6 pointer-events-none">
+    <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom,0px))] z-20 flex justify-center mt-6 pointer-events-none">
       <div
         role="toolbar"
         aria-label="Selected candidates"
-        className="on-side pointer-events-auto flex flex-wrap items-center gap-1 pl-4 pr-1.5 py-1.5 rounded-xl bg-side text-side-ink shadow-float"
+        className="on-side pointer-events-auto flex flex-wrap items-center justify-center gap-1 max-w-full pl-3 sm:pl-4 pr-1.5 py-1.5 rounded-xl bg-side text-side-ink shadow-float"
       >
-        <span className="mr-2 font-semibold tabular-nums">{selected.length} selected</span>
+        <span className="mr-1.5 sm:mr-2 text-[14.5px] sm:text-[15px] font-semibold tabular-nums whitespace-nowrap">{selected.length} selected</span>
         <Menu
           align="start"
           width={176}

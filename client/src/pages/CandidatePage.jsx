@@ -105,15 +105,15 @@ function Neighbours({ ranked, index }) {
   return (
     <nav aria-label="Other candidates" className="flex flex-wrap gap-2 mt-10 print:hidden">
       {previous && (
-        <ButtonLink to={candidatePath(previous)}>
-          <ChevronLeft className="size-4" />
-          {displayName(previous)}
+        <ButtonLink to={candidatePath(previous)} className="min-w-0 max-w-full">
+          <ChevronLeft className="size-4 shrink-0" />
+          <span className="truncate">{displayName(previous)}</span>
         </ButtonLink>
       )}
       {next && (
-        <ButtonLink to={candidatePath(next)} className="ml-auto">
-          {displayName(next)}
-          <ChevronRight className="size-4" />
+        <ButtonLink to={candidatePath(next)} className="ml-auto min-w-0 max-w-full">
+          <span className="truncate">{displayName(next)}</span>
+          <ChevronRight className="size-4 shrink-0" />
         </ButtonLink>
       )}
     </nav>

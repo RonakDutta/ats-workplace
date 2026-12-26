@@ -60,7 +60,7 @@ export default function CheckForm({ resumes }) {
         error={errors.description}
         hint="Paste the whole post. Skills under a heading such as Nice to have count for less."
       >
-        <Textarea className="min-h-[45vh]" {...fieldProps("description")} />
+        <Textarea className="min-h-44 sm:min-h-[45dvh]" {...fieldProps("description")} />
       </Field>
       {progress ? (
         <ProgressBar {...progress} />

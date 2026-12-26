@@ -11,8 +11,8 @@ export default function SkillDemand({ candidates }) {
       {rows.map(({ skill, found, asked }) => (
         <div key={skill}>
           <div className="flex justify-between gap-4 mb-1">
-            <dt className="font-medium">{skill}</dt>
-            <dd className="text-[14px] text-faint tabular-nums">
+            <dt className="font-medium min-w-0 break-words">{skill}</dt>
+            <dd className="text-[14px] text-faint tabular-nums shrink-0 whitespace-nowrap">
               {found} of {asked}
             </dd>
           </div>

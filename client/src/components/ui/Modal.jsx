@@ -12,6 +12,7 @@ export default function Modal({
   label,
   labelledBy,
   describedBy,
+  placement = "responsive",
   className,
   children,
 }) {
@@ -65,10 +66,19 @@ export default function Modal({
 
   if (!open) return null;
 
+  const isTop = placement === "top";
+
   return createPortal(
-    <div className="fixed inset-0 z-60 flex items-end sm:items-center justify-center p-0 sm:p-6 print:hidden">
+    <div
+      className={cn(
+        "fixed inset-0 z-60 flex justify-center print:hidden",
+        isTop
+          ? "items-start p-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] sm:p-6 sm:pt-[12dvh]"
+          : "items-end sm:items-center p-0 sm:p-6",
+      )}
+    >
       <div
-        className="absolute inset-0 bg-scrim"
+        className="scrim-in absolute inset-0 bg-scrim"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -81,8 +91,10 @@ export default function Modal({
         aria-describedby={describedBy}
         tabIndex={-1}
         className={cn(
-          "relative w-full sm:max-w-md max-h-[90dvh] overflow-y-auto bg-sheet",
-          "rounded-t-2xl sm:rounded-xl shadow-float focus:outline-none",
+          "sheet-up relative w-full overflow-y-auto overscroll-contain bg-sheet shadow-float focus:outline-none",
+          isTop
+            ? "max-w-xl max-h-[82dvh] rounded-xl"
+            : "sm:max-w-md max-h-[90dvh] rounded-t-2xl sm:rounded-xl pb-[env(safe-area-inset-bottom,0px)] sm:pb-0",
           className,
         )}
       >

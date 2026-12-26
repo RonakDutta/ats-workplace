@@ -101,7 +101,7 @@ function EditForm({ role, nameLabel, onSave, onCancel }) {
           id="role-description"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
-          className="min-h-96"
+          className="min-h-56 sm:min-h-96"
         />
       </Field>
       <div className="flex gap-2">

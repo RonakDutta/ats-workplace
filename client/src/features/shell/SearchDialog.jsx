@@ -13,7 +13,7 @@ const MAX_RESULTS = 9;
 /** Jump to any page, role, person, job or resume by typing part of its name. */
 export default function SearchDialog({ open, onClose, data }) {
   return (
-    <Modal open={open} onClose={onClose} label="Search" className="sm:max-w-xl sm:self-start sm:mt-[12vh]">
+    <Modal open={open} onClose={onClose} label="Search" placement="top">
       <SearchForm data={data} onClose={onClose} />
     </Modal>
   );
@@ -49,7 +49,7 @@ function SearchForm({ data, onClose }) {
 
   return (
     <>
-      <div className="flex items-center gap-3 px-4 border-b border-line">
+      <div className="flex items-center gap-2.5 pl-4 pr-2 sm:pr-4 border-b border-line">
         <Search className="size-5 shrink-0 text-faint" />
         <input
           data-autofocus
@@ -65,10 +65,17 @@ function SearchForm({ data, onClose }) {
             setActive(0);
           }}
           onKeyDown={handleKeyDown}
-          className="flex-1 min-w-0 h-14 bg-transparent text-[17px] placeholder:text-faint focus:outline-none"
+          className="flex-1 min-w-0 h-13 sm:h-14 bg-transparent text-[16px] sm:text-[17px] placeholder:text-faint focus:outline-none"
         />
+        <button
+          type="button"
+          onClick={onClose}
+          className="sm:hidden shrink-0 h-9 px-2.5 rounded-lg text-[14.5px] font-semibold text-accent hover:bg-hover"
+        >
+          Cancel
+        </button>
       </div>
-      <ul ref={listRef} id="search-results" role="listbox" aria-label="Results" className="p-2 max-h-[55vh] overflow-y-auto">
+      <ul ref={listRef} id="search-results" role="listbox" aria-label="Results" className="p-2 max-h-[55dvh] overflow-y-auto overscroll-contain">
         {results.map((target, index) => (
           <li
             key={target.to}
@@ -77,11 +84,11 @@ function SearchForm({ data, onClose }) {
             aria-selected={index === active}
             onClick={() => go(target)}
             onPointerMove={() => setActive(index)}
-            className={cn("flex items-center gap-3 min-h-10 px-3 rounded-lg cursor-pointer", index === active && "bg-accent-soft")}
+            className={cn("flex items-center gap-3 min-h-11 pointer-fine:min-h-10 px-3 rounded-lg cursor-pointer", index === active && "bg-accent-soft")}
           >
             <target.icon className="size-4.5 shrink-0 text-faint" />
             <span className="font-medium truncate">{target.label}</span>
-            <span className="ml-auto pl-4 text-[14px] text-faint truncate">{target.kind}</span>
+            <span className="ml-auto pl-3 text-[13.5px] sm:text-[14px] text-faint truncate max-w-28 sm:max-w-none">{target.kind}</span>
           </li>
         ))}
       </ul>

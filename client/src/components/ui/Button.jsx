@@ -12,8 +12,8 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: "h-8 px-2.5 text-[14px] gap-1.5",
-  md: "h-9.5 px-3.5 text-[15px] gap-2",
+  sm: "h-9.5 pointer-fine:h-8 px-3 pointer-fine:px-2.5 text-[14px] gap-1.5",
+  md: "h-11 pointer-fine:h-9.5 px-3.5 text-[15px] gap-2",
 };
 
 function buttonClasses({ variant = "secondary", size = "md", className }) {
@@ -45,14 +45,18 @@ export function ButtonLink({ variant, size, className, ...props }) {
 }
 
 /** A square button with only an icon. `label` is read out and shown on hover. */
-export function IconButton({ icon: Icon, label, className, type = "button", ...props }) {
+export const IconButton = React.forwardRef(function IconButton(
+  { icon: Icon, label, className, type = "button", ...props },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type={type}
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex items-center justify-center size-8 shrink-0 rounded-md text-faint",
+        "inline-flex items-center justify-center size-10 pointer-fine:size-8 shrink-0 rounded-md text-faint",
         "transition-colors duration-150 hover:bg-fill hover:text-ink disabled:opacity-40 disabled:pointer-events-none",
         className,
       )}
@@ -61,4 +65,4 @@ export function IconButton({ icon: Icon, label, className, type = "button", ...p
       <Icon className="size-4.5" />
     </button>
   );
-}
+});
