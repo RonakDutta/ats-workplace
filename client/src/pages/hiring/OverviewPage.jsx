@@ -105,7 +105,7 @@ function Welcome() {
         <ol className="space-y-4">
           {STEPS.map(([title, body], index) => (
             <li key={title} className="flex gap-3">
-              <span className="flex items-center justify-center size-6 shrink-0 rounded-full bg-accent-soft text-accent text-[13px] font-semibold">{index + 1}</span>
+              <span className="flex items-center justify-center size-6 shrink-0 rounded-sm bg-accent-soft text-accent text-[13px] font-semibold">{index + 1}</span>
               <div>
                 <p className="font-medium">{title}</p>
                 <p className="text-muted">{body}</p>

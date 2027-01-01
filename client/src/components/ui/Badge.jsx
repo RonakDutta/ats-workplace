@@ -11,7 +11,7 @@ export default function Badge({ tone = "tone-plain", dot, className, children })
         className,
       )}
     >
-      {dot && <span aria-hidden="true" className="size-1.5 rounded-full bg-tone-mark" />}
+      {dot && <span aria-hidden="true" className="size-1.5 bg-tone-mark" />}
       {children}
     </span>
   );

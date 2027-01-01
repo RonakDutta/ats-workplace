@@ -122,6 +122,13 @@
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
+  /* Square corners, only just softened. Nothing in the app is a round pill. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+
   --color-canvas: var(--canvas);
   --color-sheet: var(--sheet);
   --color-sunken: var(--sunken);
@@ -207,7 +214,7 @@
     color: var(--tone-ink);
     font-weight: 550;
     padding: 0.05em 0.25em;
-    border-radius: 4px;
+    border-radius: 2px;
     box-decoration-break: clone;
   }
 }

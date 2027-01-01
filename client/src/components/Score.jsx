@@ -9,8 +9,8 @@ export function ScoreMeter({ value, className }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", tier.tone, className)} title={tier.label}>
       <span className="w-6 text-right font-semibold tabular-nums">{value}</span>
-      <span aria-hidden="true" className="hidden @md:block w-14 h-1.5 rounded-full bg-fill overflow-hidden">
-        <span className="block h-full rounded-full bg-tone-mark" style={{ width: `${value}%` }} />
+      <span aria-hidden="true" className="hidden @md:block w-14 h-1.5 rounded-sm bg-fill overflow-hidden">
+        <span className="block h-full rounded-sm bg-tone-mark" style={{ width: `${value}%` }} />
       </span>
     </span>
   );
@@ -28,7 +28,7 @@ export function ScoreGauge({ value, className }) {
   return (
     <div role="img" aria-label={`Score ${value} out of 100`} className={cn("relative size-36 shrink-0", tier.tone, className)}>
       <svg viewBox="0 0 120 120" className="size-full" aria-hidden="true">
-        <g transform="rotate(135 60 60)" fill="none" strokeWidth="9" strokeLinecap="round">
+        <g transform="rotate(135 60 60)" fill="none" strokeWidth="9">
           <circle cx="60" cy="60" r={RADIUS} className="stroke-fill" strokeDasharray={part(1)} />
           {value > 0 && <circle cx="60" cy="60" r={RADIUS} className="stroke-tone-mark" strokeDasharray={part(value / 100)} />}
         </g>

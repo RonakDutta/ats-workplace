@@ -161,7 +161,7 @@ function Tips({ tips }) {
       <ol className="divide-y divide-line">
         {tips.map(({ title, detail }, index) => (
           <li key={title} className="flex gap-3 px-4 py-3">
-            <span className="flex items-center justify-center size-6 shrink-0 rounded-full bg-accent-soft text-accent text-[13px] font-semibold">{index + 1}</span>
+            <span className="flex items-center justify-center size-6 shrink-0 rounded-sm bg-accent-soft text-accent text-[13px] font-semibold">{index + 1}</span>
             <div className="min-w-0">
               <p className="font-medium">{title}</p>
               <p className="text-muted max-w-[72ch]">{detail}</p>

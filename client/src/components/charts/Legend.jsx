@@ -7,7 +7,7 @@ export default function Legend({ items }) {
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
       {items.map(({ label, tone }) => (
         <li key={label} className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className={cn("size-2.5 rounded-[3px] bg-tone-mark", tone)} />
+          <span aria-hidden="true" className={cn("size-2.5 rounded-sm bg-tone-mark", tone)} />
           {label}
         </li>
       ))}

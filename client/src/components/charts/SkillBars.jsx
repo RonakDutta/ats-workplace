@@ -36,7 +36,7 @@ export default function SkillBars({ rows, foundLabel, missingLabel }) {
                 {parts
                   .filter(({ key }) => row[key] > 0)
                   .map(({ key, tone }) => (
-                    <span key={key} className={`${tone} bg-tone-mark last:rounded-r-[4px]`} style={{ flexGrow: row[key] }} />
+                    <span key={key} className={`${tone} bg-tone-mark last:rounded-r-sm`} style={{ flexGrow: row[key] }} />
                   ))}
               </span>
               <span className="text-right text-muted tabular-nums">{total}</span>
@@ -44,7 +44,7 @@ export default function SkillBars({ rows, foundLabel, missingLabel }) {
                 <Tip x={0.6} top={-46}>
                   {parts.map(({ key, label, tone }) => (
                     <p key={key} className={`${tone} flex items-center gap-2`}>
-                      <span className="w-2.5 h-0.5 rounded-full bg-tone-mark" />
+                      <span className="w-2.5 h-0.5 rounded-sm bg-tone-mark" />
                       <span className="font-semibold tabular-nums">{row[key]}</span>
                       <span className="text-muted">{label}</span>
                     </p>

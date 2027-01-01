@@ -12,8 +12,8 @@ export default function Meter({ label, note, value, max }) {
           {max != null && <span className="font-normal text-faint"> of {max}</span>}
         </span>
       </div>
-      <div aria-hidden="true" className="mt-1.5 h-1.5 rounded-full bg-fill overflow-hidden">
-        <div className="tone-info h-full rounded-full bg-tone-mark" style={{ width: `${share}%` }} />
+      <div aria-hidden="true" className="mt-1.5 h-1.5 rounded-sm bg-fill overflow-hidden">
+        <div className="tone-info h-full rounded-sm bg-tone-mark" style={{ width: `${share}%` }} />
       </div>
       {note && <p className="mt-1.5 text-[13px] text-faint">{note}</p>}
     </div>
