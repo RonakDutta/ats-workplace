@@ -31,7 +31,7 @@ export default function Showpiece({ stats, className, children }) {
               </dt>
               <dd className="mt-0.5">
                 <span className="block text-[26px] leading-9 font-semibold tracking-[-0.025em] truncate">{value}</span>
-                {note && <span className="block text-[13px] text-muted truncate">{note}</span>}
+                {note && <span className="block text-[13px] leading-snug text-muted line-clamp-2 @3xl:line-clamp-1">{note}</span>}
               </dd>
             </div>
           ))}

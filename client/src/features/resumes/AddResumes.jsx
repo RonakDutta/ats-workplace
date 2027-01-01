@@ -48,7 +48,7 @@ export default function AddResumes({ onAdded, compact, disabled, title }) {
             isDragActive ? "border-accent bg-accent-soft" : "border-line-strong",
           )}
         >
-          <p className="min-w-0 truncate text-faint">{isDragActive ? "Let go to add it" : reading ? `Reading ${reading}` : `${title}. Drop a PDF here, or`}</p>
+          <p className="min-w-0 break-words text-faint">{isDragActive ? "Let go to add it" : reading ? `Reading ${reading}` : `${title}. Drop a PDF here, or`}</p>
           <Button size="sm" onClick={open} disabled={busy}>
             <Upload className="size-3.5" />
             {reading ? "One moment" : "Choose a PDF"}

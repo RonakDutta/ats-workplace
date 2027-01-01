@@ -19,7 +19,7 @@ export default function ResumeComparison({ job, scoringId, onShow, onScore }) {
                   (shown ? (
                     <span className="text-[13px] text-faint">Shown here</span>
                   ) : (
-                    <button type="button" onClick={() => onShow(resume_id)} className="link text-[13px] min-h-7">
+                    <button type="button" onClick={() => onShow(resume_id)} className="link text-[13px] min-h-10 pointer-fine:min-h-7">
                       Show this report
                     </button>
                   ))}

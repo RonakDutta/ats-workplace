@@ -1,24 +1,22 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LogOut, Menu as MenuIcon, Moon, Search, Settings, Sun } from "lucide-react";
+import { LogOut, Menu as MenuIcon, Search, Settings } from "lucide-react";
 import Logo from "../../components/Logo";
 import { IconButton } from "../../components/ui/Button";
 import Menu, { MenuItem, MenuSeparator } from "../../components/ui/Menu";
+import ThemeButton from "./ThemeButton";
 import useSignOut from "../../hooks/useSignOut";
 import { getUser, initials } from "../../lib/session";
-import { useTheme } from "../../lib/theme";
 
 /** Search, theme and account. On small screens also the button that opens the sidebar. */
 export default function TopBar({ menuRef, menuOpen, onMenu, onSearch }) {
-  const { dark, setTheme } = useTheme();
-
   return (
     <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-sm border-b border-line pt-[env(safe-area-inset-top,0px)] print:hidden">
-      <div className="flex items-center gap-1 h-14 px-2 sm:px-4 lg:px-8">
-        <span className="lg:hidden">
+      <div className="flex items-center gap-0.5 sm:gap-1 h-14 px-2 sm:px-4 lg:px-8">
+        <span className="flex lg:hidden">
           <IconButton ref={menuRef} icon={MenuIcon} label="Open menu" aria-expanded={menuOpen} onClick={onMenu} />
         </span>
-        <Link to="/" aria-label="ATS Workplace, home" className="lg:hidden min-w-0 rounded-md">
+        <Link to="/" aria-label="ATS Workplace, home" className="flex items-center h-10 lg:hidden ml-0.5 rounded-md">
           <Logo />
         </Link>
         <button
@@ -31,10 +29,13 @@ export default function TopBar({ menuRef, menuOpen, onMenu, onSearch }) {
           <kbd className="ml-auto font-sans text-[12px]">Ctrl K</kbd>
         </button>
         <span className="flex-1" />
-        <span className="lg:hidden">
+        <span className="flex lg:hidden">
           <IconButton icon={Search} label="Search" onClick={onSearch} />
         </span>
-        <IconButton icon={dark ? Sun : Moon} label={dark ? "Use light mode" : "Use dark mode"} onClick={() => setTheme(dark ? "light" : "dark")} />
+        {/* The smallest phones have no room for it. Settings has the theme too. */}
+        <span className="flex max-[359px]:hidden">
+          <ThemeButton />
+        </span>
         <AccountMenu />
       </div>
     </header>

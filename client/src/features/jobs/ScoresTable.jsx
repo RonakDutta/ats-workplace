@@ -30,7 +30,7 @@ export default function ScoresTable({ jobs }) {
       <tbody>
         {jobs.map((job) => (
           <ClickableRow key={job.id} onOpen={() => navigate(`/scores/${job.id}`)}>
-            <Td className="max-w-0">
+            <Td className="max-w-0 @max-lg:w-full">
               <span className="flex items-center gap-3">
                 <Initials name={companyOf(job.title)} className="@max-lg:hidden" />
                 <span className="min-w-0">

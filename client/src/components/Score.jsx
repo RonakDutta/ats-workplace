@@ -40,18 +40,18 @@ function Tick({ index, value }) {
   );
 }
 
-/** The big score on a dial of ticks, in the colour of its tier. */
-export function ScoreGauge({ value, className }) {
+/** The big score on a dial of ticks, in the colour of its tier. The numbers grow with `size`. */
+export function ScoreGauge({ value, size = "size-48" }) {
   return (
-    <div role="img" aria-label={`Score ${value} out of 100`} className={cn("relative size-48 shrink-0", tierFor(value).tone, className)}>
+    <div role="img" aria-label={`Score ${value} out of 100`} className={cn("@container relative shrink-0", size, tierFor(value).tone)}>
       <svg viewBox="0 0 200 200" className="size-full text-tone-mark glow overflow-visible" aria-hidden="true" strokeLinecap="round">
         {Array.from({ length: TICKS }, (_, index) => (
           <Tick key={index} index={index} value={value} />
         ))}
       </svg>
       <span aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[60px] leading-none font-bold tracking-[-0.045em]">{value}</span>
-        <span className="mt-1 text-[13px] text-faint">out of 100</span>
+        <span className="text-[31.25cqw] leading-none font-bold tracking-[-0.045em]">{value}</span>
+        <span className="mt-[2cqw] text-[6.8cqw] leading-normal text-faint">out of 100</span>
       </span>
     </div>
   );

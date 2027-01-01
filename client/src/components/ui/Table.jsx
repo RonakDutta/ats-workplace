@@ -11,14 +11,14 @@ export function Table({ children }) {
 
 export function Th({ className, children }) {
   return (
-    <th scope="col" className={cn("h-9 px-4 first:pl-5 last:pr-5 bg-sunken border-b border-line text-[12.5px] font-medium text-faint whitespace-nowrap", className)}>
+    <th scope="col" className={cn("h-9 px-3 @lg:px-4 first:pl-5 last:pr-5 bg-sunken border-b border-line text-[12.5px] font-medium text-faint whitespace-nowrap", className)}>
       {children}
     </th>
   );
 }
 
 export function Td({ className, children }) {
-  return <td className={cn("px-4 first:pl-5 last:pr-5 py-3 align-middle", className)}>{children}</td>;
+  return <td className={cn("px-3 @lg:px-4 first:pl-5 last:pr-5 py-3 align-middle", className)}>{children}</td>;
 }
 
 /** A row that opens something when clicked anywhere but on its own controls. */

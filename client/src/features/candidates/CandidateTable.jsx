@@ -56,7 +56,7 @@ export default function CandidateTable({ candidates, actions, selection, showRol
                   <Checkbox label={`Select ${name}`} checked={selection.ids.includes(candidate.id)} onChange={() => selection.toggle(candidate.id)} />
                 </Td>
               )}
-              <Td className={cn("max-w-0", selection && "pl-2")}>
+              <Td className={cn("max-w-0 @max-lg:w-full", selection && "pl-2")}>
                 <span className="flex items-center gap-3">
                   <Initials name={name} className="@max-lg:hidden" />
                   <span className="min-w-0">

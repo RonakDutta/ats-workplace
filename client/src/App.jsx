@@ -2,8 +2,9 @@ import React from "react";
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, generatePath, useLocation, useParams } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import MainLayout from "./layouts/MainLayout";
-import AuthPage from "./pages/AuthPage";
+import LandingPage from "./pages/LandingPage";
 import SettingsPage from "./pages/SettingsPage";
+import SignInPage from "./pages/SignInPage";
 import CandidatePage from "./pages/hiring/CandidatePage";
 import CandidatesPage from "./pages/hiring/CandidatesPage";
 import ComparePage from "./pages/hiring/ComparePage";
@@ -29,8 +30,16 @@ const TOAST_STYLE = {
   maxWidth: "min(420px, calc(100vw - 24px))",
 };
 
+/** The app itself. Without a session the first page is the landing page, and any other asks to sign in. */
 function SignedIn() {
-  return getToken() ? <Outlet /> : <Navigate to="/auth" replace />;
+  const { pathname } = useLocation();
+  if (getToken()) return <Outlet />;
+  return pathname === "/" ? <LandingPage /> : <Navigate to="/signin" replace />;
+}
+
+/** Signing in and up, for anyone who has not yet. */
+function SignedOut() {
+  return getToken() ? <Navigate to="/" replace /> : <Outlet />;
 }
 
 /** Pages for one kind of account. Anyone else is taken to their own home page. */
@@ -71,7 +80,11 @@ export default function App() {
           containerStyle={{ top: "max(12px, env(safe-area-inset-top, 0px))" }}
         />
         <Routes>
-          <Route path="/auth" element={<AuthPage />} />
+          <Route element={<SignedOut />}>
+            <Route path="signin" element={<SignInPage key="signin" />} />
+            <Route path="signup" element={<SignInPage key="signup" isSignup />} />
+            <Route path="auth" element={<Moved to="/signin" />} />
+          </Route>
           <Route element={<SignedIn />}>
             <Route element={<MainLayout />}>
               <Route index element={<Home />} />
