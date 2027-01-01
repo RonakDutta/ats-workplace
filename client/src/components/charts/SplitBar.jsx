@@ -4,11 +4,11 @@ import { cn } from "../../lib/cn";
 /** One bar split into parts, without the numbers, for a table row. */
 export function SplitLine({ parts, className }) {
   return (
-    <span aria-hidden="true" className={cn("flex gap-0.5 h-2 rounded-sm overflow-hidden", className)}>
+    <span aria-hidden="true" className={cn("flex gap-0.5 h-2 rounded-md overflow-hidden", className)}>
       {parts
         .filter(({ value }) => value > 0)
         .map(({ id, tone, label, value }) => (
-          <span key={id} title={`${label}: ${value}`} className={cn("bg-tone-mark", tone)} style={{ flexGrow: value }} />
+          <span key={id} title={`${label}: ${value}`} className={cn("bar-y", tone)} style={{ flexGrow: value }} />
         ))}
     </span>
   );
@@ -19,15 +19,15 @@ export default function SplitBar({ parts, unit }) {
   const total = parts.reduce((sum, { value }) => sum + value, 0);
   return (
     <div>
-      <p className="text-[26px] leading-none font-semibold tracking-[-0.02em]">
+      <p className="text-[36px] leading-none font-bold tracking-[-0.02em]">
         {total}
         <span className="ml-1.5 text-[14px] font-normal tracking-normal text-faint">{total === 1 ? unit : `${unit}s`}</span>
       </p>
-      <SplitLine parts={parts} className="mt-4 h-2.5" />
+      <SplitLine parts={parts} className="grow-x mt-4 h-6" />
       <dl className="mt-3 divide-y divide-line">
         {parts.map(({ id, label, note, tone, value }) => (
           <div key={id} className={cn("flex items-center gap-2.5 py-2", tone)}>
-            <span aria-hidden="true" className="size-2.5 rounded-sm bg-tone-mark" />
+            <span aria-hidden="true" className="size-3 rounded-[4px] bg-tone-mark" />
             <dt className="flex-1 min-w-0">
               {label}
               {note && <span className="ml-2 text-[13px] text-faint">{note}</span>}

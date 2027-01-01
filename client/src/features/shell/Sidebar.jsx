@@ -11,7 +11,7 @@ import { getAccountType } from "../../lib/session";
 const linkClasses = ({ isActive }) =>
   cn(
     "flex items-center gap-2.5 min-h-11 pointer-fine:min-h-8.5 px-2.5 rounded-md transition-colors duration-150",
-    isActive ? "bg-fill text-ink font-medium" : "text-muted hover:bg-hover hover:text-ink",
+    isActive ? "bg-accent-soft text-accent font-semibold" : "text-muted hover:bg-hover hover:text-ink",
   );
 
 const MODES = [

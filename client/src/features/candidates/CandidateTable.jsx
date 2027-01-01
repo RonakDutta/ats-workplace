@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Trash2 } from "lucide-react";
+import Initials from "../../components/Initials";
 import { ScoreMeter, SkillCount } from "../../components/Score";
 import { IconButton } from "../../components/ui/Button";
 import ChoiceMenu from "../../components/ui/ChoiceMenu";
@@ -56,10 +57,15 @@ export default function CandidateTable({ candidates, actions, selection, showRol
                 </Td>
               )}
               <Td className={cn("max-w-0", selection && "pl-2")}>
-                <Link to={candidatePath(candidate)} className="block @lg:truncate break-words font-medium group-hover:text-accent">
-                  {name}
-                </Link>
-                {showRole && <span className="@4xl:hidden block truncate text-[13px] text-faint">{candidate.role_title}</span>}
+                <span className="flex items-center gap-3">
+                  <Initials name={name} className="@max-lg:hidden" />
+                  <span className="min-w-0">
+                    <Link to={candidatePath(candidate)} className="block @lg:truncate break-words font-medium group-hover:text-accent">
+                      {name}
+                    </Link>
+                    {showRole && <span className="@4xl:hidden block truncate text-[13px] text-faint">{candidate.role_title}</span>}
+                  </span>
+                </span>
                 <div className="@lg:hidden mt-1">{decision}</div>
               </Td>
               <Td className="@max-lg:align-top">

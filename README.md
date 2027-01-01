@@ -8,13 +8,13 @@ It has two sides, and the switch at the top of the sidebar moves between them. N
 
 - **Score a resume**: pick or upload a resume, paste a job, get a score. The report shows what to fix first, every skill the job asks for and the line that proves it, and how your other resumes do for the same job. Upload an improved version and it shows how much the score changed.
 - **My resumes**: up to ten, each with a health check that works before you have a job in mind.
-- **Overview**: your scores over time, how well you match, and the skills your jobs keep asking for.
+- **Overview**: your average and how it moves over time, and a grid of every skill your jobs ask for against what your resume shows.
 
 **Hiring**, for resumes you receive:
 
 - **Roles**: add a job description and a pile of PDFs, and get a ranked list. Each role has its own charts.
 - **Candidates**: read the report, then shortlist, set to maybe or reject, one person or many at once. Keep notes, compare up to three people, export to CSV.
-- **Overview**: who to review next, where everyone stands, how scores spread and which skills are hardest to find.
+- **Overview**: who to review next, a talent map of score against experience, where everyone stands and which skills are hardest to find.
 
 `Ctrl K` (or `Cmd K`) finds any page, role, person, score or resume. With a candidate open, `J` and `K` go to the next and previous one, and `S`, `M` and `R` shortlist, set to maybe and reject.
 

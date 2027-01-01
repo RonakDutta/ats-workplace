@@ -15,8 +15,8 @@ export function Page({ narrow, children }) {
   );
 }
 
-/** The heading of a page. `crumbs` are the pages above this one, as `{ to, label }`. */
-export function PageHeader({ crumbs, title, intro, actions }) {
+/** The heading of a page. `crumbs` are the pages above this one, as `{ to, label }`. `mark` sits before the title. */
+export function PageHeader({ crumbs, mark, title, intro, actions }) {
   usePageTitle(title);
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5 pt-6 sm:pt-8 pb-5 print:p-0 print:pb-3">
@@ -35,8 +35,13 @@ export function PageHeader({ crumbs, title, intro, actions }) {
             </ol>
           </nav>
         )}
-        <h1 className="text-[22px] sm:text-[24px] leading-tight font-semibold tracking-[-0.02em] break-words">{title}</h1>
-        {intro && <div className="mt-1 text-muted max-w-[65ch]">{intro}</div>}
+        <div className="flex items-center gap-3.5">
+          {mark}
+          <div className="min-w-0">
+            <h1 className="text-[24px] sm:text-[28px] leading-tight font-bold tracking-[-0.025em] break-words">{title}</h1>
+            {intro && <div className="mt-1 text-muted max-w-[65ch]">{intro}</div>}
+          </div>
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 print:hidden">{actions}</div>}
     </header>

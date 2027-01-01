@@ -7,35 +7,51 @@ export function ScoreMeter({ value, className }) {
   const tier = tierFor(value);
   if (value == null) return <span className="text-[13px] text-faint">Not scored</span>;
   return (
-    <span className={cn("inline-flex items-center gap-2.5", tier.tone, className)} title={tier.label}>
-      <span className="w-6 text-right font-semibold tabular-nums">{value}</span>
-      <span aria-hidden="true" className="hidden @md:block w-14 h-1.5 rounded-sm bg-fill overflow-hidden">
-        <span className="block h-full rounded-sm bg-tone-mark" style={{ width: `${value}%` }} />
+    <span className={cn("inline-flex items-center gap-2.5 whitespace-nowrap", tier.tone, className)} title={tier.label}>
+      <span className="w-7 shrink-0 text-right font-semibold tabular-nums text-tone-ink">{value}</span>
+      <span aria-hidden="true" className="hidden @md:block w-14 h-2 shrink-0 rounded-sm bg-fill overflow-hidden">
+        <span className="grow-x block h-full rounded-sm bar-x" style={{ width: `${value}%` }} />
       </span>
     </span>
   );
 }
 
-const RADIUS = 52;
-const LENGTH = 2 * Math.PI * RADIUS;
-// The ring is open at the bottom, like a gauge.
-const ARC = 0.75;
+const TICKS = 55;
+// The dial is open at the bottom: 270 degrees, starting at the lower left.
+const START = 135;
+const SWEEP = 270;
 
-/** The big score at the top of a report. */
-export function ScoreGauge({ value, className }) {
-  const tier = tierFor(value);
-  const part = (share) => `${LENGTH * ARC * share} ${LENGTH}`;
+function Tick({ index, value }) {
+  const share = index / (TICKS - 1);
+  const on = value > 0 && share <= value / 100;
+  const isTip = on && (index + 1) / (TICKS - 1) > value / 100;
   return (
-    <div role="img" aria-label={`Score ${value} out of 100`} className={cn("relative size-36 shrink-0", tier.tone, className)}>
-      <svg viewBox="0 0 120 120" className="size-full" aria-hidden="true">
-        <g transform="rotate(135 60 60)" fill="none" strokeWidth="9">
-          <circle cx="60" cy="60" r={RADIUS} className="stroke-fill" strokeDasharray={part(1)} />
-          {value > 0 && <circle cx="60" cy="60" r={RADIUS} className="stroke-tone-mark" strokeDasharray={part(value / 100)} />}
-        </g>
+    <line
+      x1={isTip ? 170 : 174}
+      x2={isTip ? 197 : 193}
+      y1="100"
+      y2="100"
+      transform={`rotate(${START + SWEEP * share} 100 100)`}
+      strokeWidth={isTip ? 5 : 3.5}
+      className={on ? "tick-in stroke-tone-mark" : "stroke-fill"}
+      strokeOpacity={on ? 0.4 + 0.6 * (share / (value / 100) || 0) : 1}
+      style={on ? { animationDelay: `${index * 12}ms` } : undefined}
+    />
+  );
+}
+
+/** The big score on a dial of ticks, in the colour of its tier. */
+export function ScoreGauge({ value, className }) {
+  return (
+    <div role="img" aria-label={`Score ${value} out of 100`} className={cn("relative size-48 shrink-0", tierFor(value).tone, className)}>
+      <svg viewBox="0 0 200 200" className="size-full text-tone-mark glow overflow-visible" aria-hidden="true" strokeLinecap="round">
+        {Array.from({ length: TICKS }, (_, index) => (
+          <Tick key={index} index={index} value={value} />
+        ))}
       </svg>
       <span aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[40px] leading-none font-semibold tracking-[-0.03em]">{value}</span>
-        <span className="mt-1 text-[12.5px] text-faint">out of 100</span>
+        <span className="text-[60px] leading-none font-bold tracking-[-0.045em]">{value}</span>
+        <span className="mt-1 text-[13px] text-faint">out of 100</span>
       </span>
     </div>
   );

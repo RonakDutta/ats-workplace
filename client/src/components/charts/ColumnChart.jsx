@@ -49,8 +49,8 @@ export default function ColumnChart({ label, columns, unit, every = 1 }) {
             >
               <span className="flex items-end justify-center px-px" style={{ height: HEIGHT }}>
                 <span
-                  className={cn("w-full max-w-6 rounded-t-sm bg-tone-mark transition-opacity duration-100", active !== null && active !== index && "opacity-50")}
-                  style={{ height: `${(value / top) * 100}%` }}
+                  className={cn("grow-y w-full max-w-8 rounded-t-md bar-y transition-opacity duration-100", active !== null && active !== index && "opacity-50")}
+                  style={{ height: `${(value / top) * 100}%`, animationDelay: `${index * 25}ms` }}
                 />
               </span>
               <span aria-hidden="true" className="block mt-1.5 text-center text-[12px] text-faint tabular-nums">

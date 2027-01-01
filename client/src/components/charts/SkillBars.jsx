@@ -32,11 +32,11 @@ export default function SkillBars({ rows, foundLabel, missingLabel }) {
               className="relative grid grid-cols-[7rem_minmax(0,1fr)_1.5rem] sm:grid-cols-[9rem_minmax(0,1fr)_1.5rem] items-center gap-3 h-8 rounded-md hover:bg-hover"
             >
               <span className="truncate">{row.skill}</span>
-              <span aria-hidden="true" className="flex gap-0.5 h-3" style={{ width: `${(total / max) * 100}%` }}>
+              <span aria-hidden="true" className="grow-x flex gap-0.5 h-4.5 rounded-sm overflow-hidden" style={{ width: `${(total / max) * 100}%` }}>
                 {parts
                   .filter(({ key }) => row[key] > 0)
                   .map(({ key, tone }) => (
-                    <span key={key} className={`${tone} bg-tone-mark last:rounded-r-sm`} style={{ flexGrow: row[key] }} />
+                    <span key={key} className={`${tone} bar-y`} style={{ flexGrow: row[key] }} />
                   ))}
               </span>
               <span className="text-right text-muted tabular-nums">{total}</span>

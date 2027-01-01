@@ -1,12 +1,14 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MoreHorizontal } from "lucide-react";
+import Initials from "../../components/Initials";
 import { ScoreMeter, SkillCount } from "../../components/Score";
 import { IconButton } from "../../components/ui/Button";
 import Menu from "../../components/ui/Menu";
 import { ClickableRow, Table, Td, Th } from "../../components/ui/Table";
 import JobMenuItems from "./JobMenuItems";
 import { formatDate } from "../../lib/format";
+import { companyOf } from "../../lib/jobs";
 
 /** Every job a resume was scored against. */
 export default function ScoresTable({ jobs }) {
@@ -29,10 +31,15 @@ export default function ScoresTable({ jobs }) {
         {jobs.map((job) => (
           <ClickableRow key={job.id} onOpen={() => navigate(`/scores/${job.id}`)}>
             <Td className="max-w-0">
-              <Link to={`/scores/${job.id}`} className="block @lg:truncate break-words font-medium group-hover:text-accent">
-                {job.title}
-              </Link>
-              {job.resume_name && <span className="@3xl:hidden block truncate text-[13px] text-faint">{job.resume_name}</span>}
+              <span className="flex items-center gap-3">
+                <Initials name={companyOf(job.title)} className="@max-lg:hidden" />
+                <span className="min-w-0">
+                  <Link to={`/scores/${job.id}`} className="block @lg:truncate break-words font-medium group-hover:text-accent">
+                    {job.title}
+                  </Link>
+                  {job.resume_name && <span className="@3xl:hidden block truncate text-[13px] text-faint">{job.resume_name}</span>}
+                </span>
+              </span>
             </Td>
             <Td>
               <ScoreMeter value={job.score} />

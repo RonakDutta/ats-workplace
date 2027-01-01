@@ -8,7 +8,7 @@ const ICONS = { shortlisted: Check, maybe: CircleHelp, rejected: X };
 /** The decision about one person. Pressing the current one again takes it back. */
 export default function DecisionButtons({ value, onChange }) {
   return (
-    <div role="group" aria-label="Decision" className="flex flex-wrap gap-2 @max-lg:justify-center print:hidden">
+    <div role="group" aria-label="Decision" className="flex flex-wrap gap-2 print:hidden">
       {DECISIONS.map(({ id, label, key, tone }) => {
         const Icon = ICONS[id];
         const active = id === value;
@@ -23,10 +23,10 @@ export default function DecisionButtons({ value, onChange }) {
             className={cn(
               "inline-flex items-center gap-1.5 min-h-11 pointer-fine:min-h-9 px-3.5 rounded-lg border font-medium transition-colors duration-150",
               tone,
-              active ? "border-tone-mark bg-tone-soft text-tone-ink" : "border-line-strong bg-sheet hover:bg-hover",
+              active ? "border-transparent bg-tone-block text-tone-on" : "border-line-strong bg-sheet hover:bg-hover",
             )}
           >
-            <Icon className="size-4 text-tone-ink" />
+            <Icon className={cn("size-4", !active && "text-tone-ink")} />
             {label}
           </button>
         );

@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, MoreHorizontal, Printer, Trash2 } from "lucide-react";
+import Initials from "../../components/Initials";
 import { Columns, Page, PageHeader, PageStatus } from "../../components/Page";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -76,6 +77,7 @@ function Report({ crumbs, role, ranked, index, setList }) {
     <Page>
       <PageHeader
         crumbs={crumbs}
+        mark={<Initials name={displayName(candidate)} large />}
         title={displayName(candidate)}
         intro={<Contact candidate={candidate} />}
         actions={

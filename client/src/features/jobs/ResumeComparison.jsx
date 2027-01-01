@@ -12,7 +12,7 @@ export default function ResumeComparison({ job, scoringId, onShow, onScore }) {
         {job.scores.map(({ resume_id, resume_name, score }) => {
           const shown = resume_id === job.resume_id;
           return (
-            <li key={resume_id} className={cn("flex items-center justify-between gap-3 min-h-14 px-4 py-2", shown && "bg-accent-soft")}>
+            <li key={resume_id} className={cn("flex items-center justify-between gap-3 min-h-14 px-5 py-2", shown && "bg-accent-soft")}>
               <span className="min-w-0">
                 <span className="block font-medium truncate">{resume_name}</span>
                 {score !== null &&

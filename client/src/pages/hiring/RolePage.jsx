@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Download, MoreHorizontal, Upload } from "lucide-react";
 import FileQueue, { DropArea, DropOverlay } from "../../components/FileQueue";
+import Initials from "../../components/Initials";
 import Notice from "../../components/Notice";
 import { Page, PageHeader, PageStatus } from "../../components/Page";
 import { ScoringProgress } from "../../components/Progress";
@@ -12,7 +13,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import Menu, { MenuItem, MenuSeparator } from "../../components/ui/Menu";
 import Tabs from "../../components/ui/Tabs";
 import BulkBar from "../../features/candidates/BulkBar";
-import CandidateCharts from "../../features/candidates/CandidateCharts";
+import RoleInsights from "../../features/candidates/RoleInsights";
 import CandidateFilters from "../../features/candidates/CandidateFilters";
 import CandidateTable from "../../features/candidates/CandidateTable";
 import useCandidateActions from "../../features/candidates/useCandidateActions";
@@ -101,6 +102,7 @@ function Role({ role, candidates, setData }) {
       <Page>
         <PageHeader
           crumbs={[{ to: "/roles", label: "Roles" }]}
+          mark={<Initials name={role.title} large />}
           title={role.title}
           actions={
             <>
@@ -169,7 +171,7 @@ function Role({ role, candidates, setData }) {
         )}
 
         {tab === "description" && <JobDescription role={role} marks={askedMarks(candidates)} onSave={handleSaveRole} disabled={busy} />}
-        {tab === "insights" && (candidates.length > 0 ? <CandidateCharts candidates={candidates} /> : noCandidates)}
+        {tab === "insights" && (candidates.length > 0 ? <RoleInsights candidates={candidates} /> : noCandidates)}
         {tab === "candidates" &&
           (candidates.length > 0 ? (
             <CandidateList roleId={role.id} candidates={candidates} setList={setList} />

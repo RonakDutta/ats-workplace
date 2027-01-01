@@ -16,3 +16,6 @@ export function titleFrom(description) {
   if (!line) return "";
   return line.length > MAX_TITLE ? `${line.slice(0, MAX_TITLE).trimEnd()}...` : line;
 }
+
+/** "Frontend Engineer at Acme" gives "Acme". Without a company it is the whole title. */
+export const companyOf = (title) => title.split(/ at /i).at(-1);
