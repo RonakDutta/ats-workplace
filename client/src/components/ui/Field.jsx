@@ -1,5 +1,5 @@
 import React from "react";
-import { Eye, EyeOff, Search } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, Search } from "lucide-react";
 import { cn } from "../../lib/cn";
 
 function control(invalid) {
@@ -14,7 +14,7 @@ export function Input({ className, invalid, ...props }) {
   return (
     <input
       aria-invalid={invalid || undefined}
-      className={cn(control(invalid), "w-full h-11 pointer-fine:h-9.5 px-3 text-[16px] sm:text-[15px]", className)}
+      className={cn(control(invalid), "w-full h-11 pointer-fine:h-9 px-3 text-[16px] sm:text-[14px]", className)}
       {...props}
     />
   );
@@ -24,7 +24,7 @@ export function Textarea({ className, invalid, ...props }) {
   return (
     <textarea
       aria-invalid={invalid || undefined}
-      className={cn(control(invalid), "w-full px-3 py-2.5 text-[16px] sm:text-[15px] leading-relaxed resize-y", className)}
+      className={cn(control(invalid), "w-full px-3 py-2.5 text-[16px] sm:text-[14px] leading-relaxed resize-y", className)}
       {...props}
     />
   );
@@ -32,10 +32,10 @@ export function Textarea({ className, invalid, ...props }) {
 
 export function Select({ className, ...props }) {
   return (
-    <select
-      className={cn(control(false), "h-11 pointer-fine:h-9.5 pl-3 pr-8 text-[16px] sm:text-[15px]", className)}
-      {...props}
-    />
+    <span className={cn("relative inline-flex", className)}>
+      <select className={cn(control(false), "w-full h-11 pointer-fine:h-9 pl-3 pr-8 appearance-none text-[16px] sm:text-[14px]")} {...props} />
+      <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 size-4 text-faint pointer-events-none" />
+    </span>
   );
 }
 
@@ -70,12 +70,12 @@ export function SecretInput({ what, ...props }) {
 export function Field({ label, hint, error, htmlFor, children }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="block mb-1.5 text-[15px] font-semibold">
+      <label htmlFor={htmlFor} className="block mb-1.5 font-medium">
         {label}
       </label>
       {children}
       {(error || hint) && (
-        <p className={cn("mt-1.5 text-[14px]", error ? "text-danger" : "text-faint")}>{error || hint}</p>
+        <p className={cn("mt-1.5 text-[13px]", error ? "text-danger" : "text-faint")}>{error || hint}</p>
       )}
     </div>
   );

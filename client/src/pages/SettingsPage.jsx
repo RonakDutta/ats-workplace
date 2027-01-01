@@ -1,15 +1,13 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast";
-import Card from "../components/Card";
-import { Columns, Page, PageHeader } from "../components/Page";
+import { Page, PageHeader } from "../components/Page";
 import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
 import { Field, SecretInput } from "../components/ui/Field";
 import Segmented from "../components/ui/Segmented";
 import ThemeToggle from "../components/ui/ThemeToggle";
 import useSignOut from "../hooks/useSignOut";
-import AccountTypePicker from "../features/account/AccountTypePicker";
-import useAccountSwitch from "../features/account/useAccountSwitch";
-import { getAccountType, getUser } from "../lib/session";
+import { getUser } from "../lib/session";
 import { getApiKey, getStrictness, looksLikeGeminiKey, setApiKey, setStrictness } from "../lib/settings";
 import { STRICTNESS_PRESETS, describeStrictness } from "../lib/strictness";
 
@@ -18,80 +16,47 @@ export default function SettingsPage() {
   const user = getUser();
 
   return (
-    <Page>
-      <PageHeader title="Settings" intro="Scoring, key and appearance are saved in this browser." />
-      <Columns
-        side={
-          <>
-            <Card title="Using it for" hint="Nothing you saved is lost when you switch">
-              <AccountType />
-            </Card>
-            <Card title="Appearance">
-              <ThemeToggle />
-            </Card>
-            <Card title="Account">
-              <p className="font-semibold">{user?.name}</p>
-              <p className="text-muted break-all">{user?.email}</p>
-              <Button onClick={signOut} className="mt-5">
-                Sign out
-              </Button>
-            </Card>
-          </>
-        }
-      >
+    <Page narrow>
+      <PageHeader title="Settings" intro="Scoring, key and theme are saved in this browser." />
+      <div className="space-y-4">
         <Card title="Scoring" hint="What matters more when a resume is scored">
           <Strictness />
         </Card>
         <Card title="AI summaries" hint="Optional. Scores work without a key.">
           <GeminiKey />
         </Card>
-      </Columns>
+        <Card title="Theme">
+          <ThemeToggle />
+        </Card>
+        <Card title="Account">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-medium">{user?.name}</p>
+              <p className="text-muted break-all">{user?.email}</p>
+            </div>
+            <Button onClick={signOut}>Sign out</Button>
+          </div>
+        </Card>
+      </div>
     </Page>
   );
-}
-
-function AccountType() {
-  const { change, saving } = useAccountSwitch();
-  return <AccountTypePicker value={getAccountType()} onChange={change} disabled={saving} stacked />;
 }
 
 function Strictness() {
   const [value, setValue] = useState(getStrictness);
   const level = describeStrictness(value);
 
-  const change = (next) => {
-    setValue(next);
-    setStrictness(next);
+  const change = (name) => {
+    const preset = STRICTNESS_PRESETS.find((item) => item.name === name);
+    setValue(preset.value);
+    setStrictness(preset.value);
   };
 
   return (
     <>
-      <Segmented
-        label="Scoring preset"
-        value={level.name}
-        onChange={(name) => change(STRICTNESS_PRESETS.find((preset) => preset.name === name).value)}
-        options={STRICTNESS_PRESETS.map(({ name }) => ({ value: name, label: name }))}
-      />
-      <p className="mt-3 text-muted max-w-[56ch]">{level.detail}</p>
-
-      <div className="mt-6 max-w-md">
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="5"
-          value={value}
-          onChange={(event) => change(Number(event.target.value))}
-          aria-label="Share of the score that comes from skills"
-          aria-valuetext={`${value} percent skills`}
-          className="w-full h-8 accent-accent cursor-pointer"
-        />
-        <div className="flex justify-between text-[15px] tabular-nums">
-          <span>Skills {value}%</span>
-          <span>Similarity {100 - value}%</span>
-        </div>
-      </div>
-      <p className="mt-4 text-[14px] text-faint">Used for resumes you score from now on.</p>
+      <Segmented label="Scoring" value={level.name} onChange={change} options={STRICTNESS_PRESETS.map(({ name }) => ({ value: name, label: name }))} />
+      <p className="mt-3 max-w-[60ch]">{level.detail}</p>
+      <p className="mt-1 text-[13px] text-faint">Used for resumes you score from now on.</p>
     </>
   );
 }

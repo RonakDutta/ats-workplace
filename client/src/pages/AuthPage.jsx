@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Highlight from "../components/Highlight";
 import Logo from "../components/Logo";
-import Score from "../components/Score";
+import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import { Field, Input, SecretInput } from "../components/ui/Field";
 import AccountTypePicker from "../features/account/AccountTypePicker";
+import ReportSummary from "../features/report/ReportSummary";
+import SkillsTable from "../features/report/SkillsTable";
 import usePageTitle from "../hooks/usePageTitle";
 import { setSession } from "../lib/session";
 import { errorMessage, loginUser, signupUser } from "../services/api";
@@ -14,21 +15,41 @@ const MIN_PASSWORD = 6;
 
 export default function AuthPage() {
   return (
-    <div data-dark-edge className="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="flex flex-col px-5 sm:px-12 py-6 sm:py-7 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]">
+    <div className="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="flex flex-col px-5 sm:px-10 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] bg-sheet lg:border-r border-line">
         <Logo />
-        <main className="flex-1 flex items-start lg:items-center pt-7 pb-6 sm:py-12">
-          <div className="w-full max-w-md mx-auto">
+        <main className="flex-1 flex items-start lg:items-center pt-10 pb-6">
+          <div className="w-full max-w-sm mx-auto">
             <AuthForm />
           </div>
         </main>
       </div>
-      <aside aria-label="Example report" className="hidden lg:flex items-center justify-center p-12 overflow-hidden bg-side">
-        <SampleReport />
+      <aside aria-label="Example report" className="hidden lg:flex sticky top-0 h-dvh items-center-safe justify-center p-10 overflow-hidden">
+        <div inert className="@container w-full max-w-2xl space-y-4">
+          <p className="text-muted">What you get, with a made-up resume:</p>
+          <ReportSummary report={SAMPLE} label="Strong match" badge={<Badge tone="tone-good">17 better than before</Badge>} />
+          <SkillsTable report={SAMPLE} />
+        </div>
       </aside>
     </div>
   );
 }
+
+const SAMPLE = {
+  score: 84,
+  ai_summary: "Most of what the job asks for is on the resume, with a line that proves it. GraphQL is the one gap to close.",
+  matched_skills: ["React", "TypeScript", "Jest"],
+  missing_skills: ["GraphQL"],
+  matched_preferred: ["Accessibility"],
+  missing_preferred: [],
+  breakdown: { keyword_score: 86, semantic_score: 82, keyword_weight: 0.5 },
+  evidence: [
+    { skill: "React", quote: "Rebuilt the reporting dashboard in React, cutting load time by 40%" },
+    { skill: "TypeScript", quote: "Moved 200 components to TypeScript without pausing releases" },
+    { skill: "Jest", quote: "Set up Jest tests that run on every change" },
+    { skill: "Accessibility", quote: "Led the accessibility review that reached WCAG AA" },
+  ],
+};
 
 function AuthForm() {
   const navigate = useNavigate();
@@ -81,16 +102,16 @@ function AuthForm() {
 
   return (
     <>
-      <h1 className="font-display text-[30px] sm:text-[38px] leading-[1.08] font-bold tracking-[-0.025em]">
-        {isSignup ? "Create your account" : "See how well a resume fits the job"}
+      <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.02em]">
+        {isSignup ? "Create your account" : "Sign in"}
       </h1>
-      <p className="mt-3 text-[16px] text-muted">
+      <p className="mt-1.5 text-muted">
         {isSignup
-          ? "Pick what you are here for. You can switch later in settings."
-          : "Check your own before you apply, or rank everyone who applied to you."}
+          ? "Pick what you are here for. You can switch any time."
+          : "Score your resume against any job, or rank everyone who applied to yours."}
       </p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
         {isSignup && <AccountTypePicker value={accountType} onChange={setAccountType} disabled={submitting} />}
         {isSignup && (
           <Field label="Name" htmlFor="name" error={errors.name}>
@@ -138,38 +159,5 @@ function AuthForm() {
         </button>
       </p>
     </>
-  );
-}
-
-const FOUND = [{ words: ["React", "TypeScript", "WCAG AA", "Jest", "Cypress"], tone: "tone-green" }];
-const SAMPLE_LINES = [
-  "Rebuilt the reporting dashboard in React, cutting load time by 40%",
-  "Moved 200 components to TypeScript without pausing releases",
-  "Led the accessibility review that reached WCAG AA",
-  "Set up Jest and Cypress tests that run on every change",
-];
-
-/** A made-up resume, marked the way a real one is. */
-function SampleReport() {
-  return (
-    <div className="relative w-full max-w-lg mt-6">
-      <div className="px-10 pt-9 pb-11 bg-white text-[#17193a] rounded-sm -rotate-1">
-        <p className="font-display text-[26px] font-bold tracking-tight">Alex Morgan</p>
-        <p className="text-[15px] opacity-75">Frontend Engineer</p>
-        <p className="mt-6 mb-2 font-display text-[17px] font-bold">Experience</p>
-        <ul className="space-y-3 text-[15.5px] leading-relaxed">
-          {SAMPLE_LINES.map((line) => (
-            <li key={line}>
-              <Highlight text={line} marks={FOUND} />
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6 mb-2 font-display text-[17px] font-bold">The job also asks for</p>
-        <p>
-          <mark className="tone-pink">GraphQL</mark> <mark className="tone-pink">Docker</mark>
-        </p>
-      </div>
-      <Score value={88} className="absolute -top-9 -right-4 h-22 min-w-30 text-[56px] tracking-tight rotate-3" />
-    </div>
   );
 }

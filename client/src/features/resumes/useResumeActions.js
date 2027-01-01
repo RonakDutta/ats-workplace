@@ -1,12 +1,16 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useConfirm } from "../../components/ui/confirm-context";
+import { clearCache } from "../../lib/cache";
 import { REFRESH, announce } from "../../lib/events";
 import { pickPdf } from "../../lib/pdf";
 import { deleteResume, errorMessage, renameResume, replaceResumeFile } from "../../services/api";
 
 /** Rename, replace and delete. Pages load again afterwards, because scores depend on it. */
 export default function useResumeActions() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const confirm = useConfirm();
   const [replacing, setReplacing] = useState(false);
 
@@ -47,7 +51,17 @@ export default function useResumeActions() {
       confirmLabel: "Delete resume",
       destructive: true,
     });
-    return ok ? attempt(() => deleteResume(resume.id)) : false;
+    if (!ok) return;
+    try {
+      await deleteResume(resume.id);
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return;
+    }
+    // Its own page cannot load again, so that one is left instead.
+    clearCache();
+    if (pathname === `/resumes/${resume.id}`) navigate("/resumes");
+    else announce(REFRESH);
   };
 
   return { rename, replace, remove, replacing };

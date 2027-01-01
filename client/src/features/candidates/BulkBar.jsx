@@ -1,5 +1,5 @@
 import React from "react";
-import { Columns3, Download, Trash2, X } from "lucide-react";
+import { ChevronDown, Columns3, Download, Trash2, X } from "lucide-react";
 import Button, { ButtonLink, IconButton } from "../../components/ui/Button";
 import Menu, { MenuItem } from "../../components/ui/Menu";
 import { STATUSES } from "../../lib/candidates";
@@ -18,19 +18,20 @@ export default function BulkBar({ selected, onClear, actions, compareIn }) {
   };
 
   return (
-    <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom,0px))] z-20 flex justify-center mt-6 pointer-events-none">
+    <div className="sticky bottom-[max(1rem,env(safe-area-inset-bottom,0px))] z-20 flex justify-center mt-4 pointer-events-none">
       <div
         role="toolbar"
         aria-label="Selected candidates"
-        className="on-side pointer-events-auto flex flex-wrap items-center justify-center gap-1 max-w-full pl-3 sm:pl-4 pr-1.5 py-1.5 rounded-xl bg-side text-side-ink shadow-float"
+        className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 max-w-full pl-4 pr-2 py-2 rounded-xl bg-sheet shadow-float"
       >
-        <span className="mr-1.5 sm:mr-2 text-[14.5px] sm:text-[15px] font-semibold tabular-nums whitespace-nowrap">{selected.length} selected</span>
+        <span className="mr-1.5 font-medium tabular-nums whitespace-nowrap">{selected.length} selected</span>
         <Menu
           align="start"
           width={176}
           trigger={(props) => (
-            <Button {...props} size="sm" variant="marker">
+            <Button {...props} size="sm" variant="primary">
               Decide
+              <ChevronDown className="size-3.5" />
             </Button>
           )}
         >
@@ -41,24 +42,15 @@ export default function BulkBar({ selected, onClear, actions, compareIn }) {
           ))}
         </Menu>
         {canCompare && (
-          <ButtonLink
-            to={`/role/${compareIn}/compare?ids=${selected.map(({ id }) => id).join(",")}`}
-            size="sm"
-            variant="ghost"
-            className="text-side-ink hover:bg-side-hover hover:text-side-ink"
-          >
+          <ButtonLink to={`/roles/${compareIn}/compare?ids=${selected.map(({ id }) => id).join(",")}`} size="sm">
             <Columns3 className="size-4" />
             Compare
           </ButtonLink>
         )}
-        <BarButton icon={Download} label="Export as CSV" onClick={() => downloadCsv("candidates.csv", candidatesToCsv(selected))} />
-        <BarButton icon={Trash2} label="Delete" onClick={run(() => actions.remove(selected))} />
-        <BarButton icon={X} label="Clear selection" onClick={onClear} />
+        <IconButton icon={Download} label="Export as CSV" onClick={() => downloadCsv("candidates.csv", candidatesToCsv(selected))} />
+        <IconButton icon={Trash2} label="Delete" onClick={run(() => actions.remove(selected))} />
+        <IconButton icon={X} label="Clear selection" onClick={onClear} />
       </div>
     </div>
   );
-}
-
-function BarButton(props) {
-  return <IconButton className="text-side-muted hover:bg-side-hover hover:text-side-ink" {...props} />;
 }

@@ -1,36 +1,46 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Briefcase, FileText, Search, Settings, User } from "lucide-react";
+import { Briefcase, FileText, ListChecks, Plus, Search, Settings, User } from "lucide-react";
 import Modal from "../../components/ui/Modal";
 import { NAVIGATION } from "./navigation";
 import { candidatePath, displayName } from "../../lib/candidates";
 import { cn } from "../../lib/cn";
 import { getAccountType } from "../../lib/session";
-import { getAllCandidates } from "../../services/api";
+import { getAllCandidates, getAllJobs, getAllResumes, getAllRoles } from "../../services/api";
 
 const MAX_RESULTS = 9;
 
+const loadRecruiter = async () => {
+  const [roles, candidates] = await Promise.all([getAllRoles(), getAllCandidates()]);
+  return { roles, candidates };
+};
+const loadSeeker = async () => {
+  const [jobs, resumes] = await Promise.all([getAllJobs(), getAllResumes()]);
+  return { jobs, resumes };
+};
+
 /** Jump to any page, role, person, job or resume by typing part of its name. */
-export default function SearchDialog({ open, onClose, data }) {
+export default function SearchDialog({ open, onClose }) {
   return (
     <Modal open={open} onClose={onClose} label="Search" placement="top">
-      <SearchForm data={data} onClose={onClose} />
+      <SearchForm onClose={onClose} />
     </Modal>
   );
 }
 
-function SearchForm({ data, onClose }) {
+function SearchForm({ onClose }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [candidates, setCandidates] = useState([]);
+  const [data, setData] = useState({});
   const listRef = useRef(null);
 
   useEffect(() => {
-    if (getAccountType() === "recruiter") getAllCandidates().then(setCandidates, () => {});
+    const load = getAccountType() === "recruiter" ? loadRecruiter : loadSeeker;
+    load().then(setData, () => {});
   }, []);
 
-  const results = search(listTargets(data, candidates), query);
+  const results = search(listTargets(data), query);
 
   const go = (target) => {
     onClose();
@@ -59,18 +69,18 @@ function SearchForm({ data, onClose }) {
           aria-activedescendant={results[active] ? `result-${active}` : undefined}
           aria-label="Search"
           value={query}
-          placeholder={getAccountType() === "recruiter" ? "Find a role, person or page" : "Find a job, resume or page"}
+          placeholder={getAccountType() === "recruiter" ? "Find a role, person or page" : "Find a score, resume or page"}
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
           }}
           onKeyDown={handleKeyDown}
-          className="flex-1 min-w-0 h-13 sm:h-14 bg-transparent text-[16px] sm:text-[17px] placeholder:text-faint focus:outline-none"
+          className="flex-1 min-w-0 h-13 bg-transparent text-[16px] sm:text-[15px] placeholder:text-faint focus:outline-none"
         />
         <button
           type="button"
           onClick={onClose}
-          className="sm:hidden shrink-0 h-9 px-2.5 rounded-lg text-[14.5px] font-semibold text-accent hover:bg-hover"
+          className="sm:hidden shrink-0 h-9 px-2.5 rounded-lg text-[14px] font-medium text-accent hover:bg-hover"
         >
           Cancel
         </button>
@@ -84,11 +94,11 @@ function SearchForm({ data, onClose }) {
             aria-selected={index === active}
             onClick={() => go(target)}
             onPointerMove={() => setActive(index)}
-            className={cn("flex items-center gap-3 min-h-11 pointer-fine:min-h-10 px-3 rounded-lg cursor-pointer", index === active && "bg-accent-soft")}
+            className={cn("flex items-center gap-3 min-h-11 pointer-fine:min-h-9 px-3 rounded-md cursor-pointer", index === active && "bg-hover")}
           >
             <target.icon className="size-4.5 shrink-0 text-faint" />
             <span className="font-medium truncate">{target.label}</span>
-            <span className="ml-auto pl-3 text-[13.5px] sm:text-[14px] text-faint truncate max-w-28 sm:max-w-none">{target.kind}</span>
+            <span className="ml-auto pl-3 text-[13px] text-faint truncate max-w-28 sm:max-w-none">{target.kind}</span>
           </li>
         ))}
       </ul>
@@ -97,15 +107,14 @@ function SearchForm({ data, onClose }) {
   );
 }
 
-function listTargets(data, candidates) {
-  const { links, action } = NAVIGATION[getAccountType()];
+function listTargets({ roles = [], candidates = [], jobs = [], resumes = [] }) {
   return [
-    { ...action, kind: "Create" },
-    ...links.map((link) => ({ ...link, kind: "Page" })),
+    ...NAVIGATION[getAccountType()].map((link) => ({ ...link, kind: "Page" })),
+    ...(getAccountType() === "recruiter" ? [{ to: "/roles/new", label: "New role", icon: Plus, kind: "Create" }] : []),
     { to: "/settings", label: "Settings", icon: Settings, kind: "Page" },
-    ...(data?.roles ?? []).map(({ id, title }) => ({ to: `/role/${id}`, label: title, icon: Briefcase, kind: "Role" })),
-    ...(data?.jobs ?? []).map(({ id, title }) => ({ to: `/job/${id}`, label: title, icon: Briefcase, kind: "Job" })),
-    ...(data?.resumes ?? []).map(({ id, name }) => ({ to: `/resumes?open=${id}`, label: name, icon: FileText, kind: "Resume" })),
+    ...roles.map(({ id, title }) => ({ to: `/roles/${id}`, label: title, icon: Briefcase, kind: "Role" })),
+    ...jobs.map(({ id, title }) => ({ to: `/scores/${id}`, label: title, icon: ListChecks, kind: "Score" })),
+    ...resumes.map(({ id, name }) => ({ to: `/resumes/${id}`, label: name, icon: FileText, kind: "Resume" })),
     ...candidates.map((candidate) => ({
       to: candidatePath(candidate),
       label: displayName(candidate),

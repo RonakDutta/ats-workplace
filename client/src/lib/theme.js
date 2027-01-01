@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "ats_theme";
-export const THEMES = ["light", "system", "dark"];
+const THEMES = ["light", "system", "dark"];
 
-export function readTheme() {
+function readTheme() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     return THEMES.includes(stored) ? stored : "system";
@@ -16,18 +16,40 @@ function prefersDark() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-export function applyTheme(theme) {
+function applyTheme(theme) {
   const dark = theme === "dark" || (theme === "system" && prefersDark());
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
-  return dark;
 }
 
+// The theme shows in the top bar and in settings at once, so both read it from here.
+const listeners = new Set();
+const tell = () => listeners.forEach((listener) => listener());
+
+function subscribe(listener) {
+  listeners.add(listener);
+  // Follow the system while that is the choice.
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const onChange = () => {
+    applyTheme(current);
+    listener();
+  };
+  media.addEventListener("change", onChange);
+  return () => {
+    listeners.delete(listener);
+    media.removeEventListener("change", onChange);
+  };
+}
+
+let current = readTheme();
+const isDark = () => current === "dark" || (current === "system" && prefersDark());
+
 export function useTheme() {
-  const [theme, setThemeState] = useState(readTheme);
+  const theme = useSyncExternalStore(subscribe, () => current);
+  const dark = useSyncExternalStore(subscribe, isDark);
 
   const setTheme = useCallback((next) => {
-    setThemeState(next);
+    current = next;
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -35,16 +57,8 @@ export function useTheme() {
       // for the current session.
     }
     applyTheme(next);
+    tell();
   }, []);
 
-  // Follow the OS while the preference is "system".
-  useEffect(() => {
-    if (theme !== "system") return undefined;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyTheme("system");
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, [theme]);
-
-  return { theme, setTheme };
+  return { theme, dark, setTheme };
 }

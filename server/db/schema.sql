@@ -129,8 +129,6 @@ BEGIN
   END IF;
 END $$;
 
--- How far the application got: saved, applied, interview, offer or rejected.
-ALTER TABLE jobs ADD COLUMN IF NOT EXISTS stage TEXT NOT NULL DEFAULT 'saved';
 -- The resume picked for this job. Empty means the one with the best score.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS resume_id UUID REFERENCES resumes (id) ON DELETE SET NULL;
 -- When the description last changed, to tell which scores are out of date.

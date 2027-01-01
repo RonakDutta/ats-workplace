@@ -1,20 +1,15 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { FileText, MoreHorizontal, PanelRight, Trash2 } from "lucide-react";
-import Score from "../../components/Score";
-import SkillTicks from "../../components/SkillTicks";
+import { Link, useNavigate } from "react-router-dom";
+import { Trash2 } from "lucide-react";
+import { ScoreMeter, SkillCount } from "../../components/Score";
 import { IconButton } from "../../components/ui/Button";
-import Menu, { MenuItem, MenuSeparator } from "../../components/ui/Menu";
+import ChoiceMenu from "../../components/ui/ChoiceMenu";
 import { Checkbox, ClickableRow, Table, Td, Th } from "../../components/ui/Table";
-import DecisionMenu from "./DecisionMenu";
-import { candidatePath, displayName, formatYears } from "../../lib/candidates";
+import { STATUSES, candidatePath, displayName, formatYears } from "../../lib/candidates";
 import { cn } from "../../lib/cn";
 
-/**
- * Candidates as a table. A click on a row calls `onOpen` with its id.
- * `selection` adds checkboxes and `showRole` names the role of each person.
- */
-export default function CandidateTable({ candidates, activeId, onOpen, actions, selection, showRole }) {
+/** Candidates as a table. `selection` adds checkboxes and `showRole` names the role of each person. */
+export default function CandidateTable({ candidates, actions, selection, showRole }) {
   const navigate = useNavigate();
 
   return (
@@ -22,7 +17,7 @@ export default function CandidateTable({ candidates, activeId, onOpen, actions, 
       <thead>
         <tr>
           {selection && (
-            <Th className="w-10 pr-1">
+            <Th className="w-10 pl-2 pr-0">
               <Checkbox
                 label="Select everyone shown"
                 checked={candidates.every(({ id }) => selection.ids.includes(id))}
@@ -30,14 +25,14 @@ export default function CandidateTable({ candidates, activeId, onOpen, actions, 
               />
             </Th>
           )}
-          <Th className="w-14 @md:w-16 pr-3 @md:pr-4">Score</Th>
-          <Th className="pr-0 @md:pr-4">Candidate</Th>
-          {showRole && <Th className="hidden @3xl:table-cell">Role</Th>}
-          <Th className="hidden @xl:table-cell w-40">Must-have skills</Th>
-          <Th className="hidden @4xl:table-cell w-28">Experience</Th>
-          <Th className="hidden @md:table-cell @md:w-36">Decision</Th>
-          <Th className="hidden @md:table-cell w-9 pr-0">
-            <span className="sr-only">Actions</span>
+          <Th className={cn(selection && "pl-2")}>Candidate</Th>
+          <Th className="w-20 @md:w-32">Score</Th>
+          {showRole && <Th className="hidden @4xl:table-cell w-56">Role</Th>}
+          <Th className="hidden @2xl:table-cell w-28">Must-haves</Th>
+          <Th className="hidden @3xl:table-cell w-28">Experience</Th>
+          <Th className="hidden @lg:table-cell w-36">Decision</Th>
+          <Th className="hidden @lg:table-cell w-12 px-1">
+            <span className="sr-only">Delete</span>
           </Th>
         </tr>
       </thead>
@@ -45,64 +40,43 @@ export default function CandidateTable({ candidates, activeId, onOpen, actions, 
         {candidates.map((candidate) => {
           const name = displayName(candidate);
           const years = formatYears(candidate.years_experience);
+          const decision = (
+            <ChoiceMenu
+              label={`Decision for ${name}`}
+              options={STATUSES}
+              value={candidate.status}
+              onChange={(status) => actions.setStatus([candidate], status)}
+            />
+          );
           return (
-            <ClickableRow key={candidate.id} active={candidate.id === activeId} onOpen={() => onOpen(candidate.id)}>
+            <ClickableRow key={candidate.id} onOpen={() => navigate(candidatePath(candidate))}>
               {selection && (
-                <Td className="pr-1 align-top pt-3 @md:pt-2.5 @md:align-middle">
-                  <Checkbox
-                    label={`Select ${name}`}
-                    checked={selection.ids.includes(candidate.id)}
-                    onChange={() => selection.toggle(candidate.id)}
-                  />
+                <Td className="pl-2 pr-0 @max-lg:align-top">
+                  <Checkbox label={`Select ${name}`} checked={selection.ids.includes(candidate.id)} onChange={() => selection.toggle(candidate.id)} />
                 </Td>
               )}
-              <Td className="pr-3 @md:pr-4 align-top pt-3 @md:pt-2.5 @md:align-middle">
-                <Score value={candidate.score} />
-              </Td>
-              <Td className="max-w-0 w-full pr-0 @md:pr-4">
-                <button
-                  type="button"
-                  onClick={() => onOpen(candidate.id)}
-                  className="block max-w-full @md:truncate font-semibold text-left leading-snug group-hover:text-accent break-words"
-                >
+              <Td className={cn("max-w-0", selection && "pl-2")}>
+                <Link to={candidatePath(candidate)} className="block @lg:truncate break-words font-medium group-hover:text-accent">
                   {name}
-                </button>
-                <p className={cn("text-[14px] text-faint truncate", showRole ? "@3xl:hidden" : "@4xl:hidden")}>
-                  {(showRole ? candidate.role_title : years) ?? "Experience not found"}
-                </p>
-                <div className="@md:hidden mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <DecisionMenu candidate={candidate} onChange={actions.setStatus} />
-                  <SkillTicks matched={candidate.matched_skills} missing={candidate.missing_skills} />
-                </div>
+                </Link>
+                {showRole && <span className="@4xl:hidden block truncate text-[13px] text-faint">{candidate.role_title}</span>}
+                <div className="@lg:hidden mt-1">{decision}</div>
+              </Td>
+              <Td className="@max-lg:align-top">
+                <ScoreMeter value={candidate.score} />
               </Td>
               {showRole && (
-                <Td className="hidden @3xl:table-cell text-muted">
-                  <span className="block max-w-52 truncate">{candidate.role_title}</span>
+                <Td className="hidden @4xl:table-cell text-muted">
+                  <span className="block max-w-48 truncate">{candidate.role_title}</span>
                 </Td>
               )}
-              <Td className="hidden @xl:table-cell">
-                <SkillTicks matched={candidate.matched_skills} missing={candidate.missing_skills} />
+              <Td className="hidden @2xl:table-cell">
+                <SkillCount report={candidate} />
               </Td>
-              <Td className="hidden @4xl:table-cell text-muted whitespace-nowrap">{years ?? <span className="text-faint">Not found</span>}</Td>
-              <Td className="hidden @md:table-cell">
-                <DecisionMenu candidate={candidate} onChange={actions.setStatus} />
-              </Td>
-              <Td className="hidden @md:table-cell pr-0">
-                <Menu
-                  width={190}
-                  trigger={(props) => <IconButton {...props} icon={MoreHorizontal} label={`Actions for ${name}`} />}
-                >
-                  <MenuItem icon={PanelRight} onClick={() => onOpen(candidate.id)}>
-                    Open beside list
-                  </MenuItem>
-                  <MenuItem icon={FileText} onClick={() => navigate(candidatePath(candidate))}>
-                    Open full report
-                  </MenuItem>
-                  <MenuSeparator />
-                  <MenuItem icon={Trash2} danger onClick={() => actions.remove([candidate])}>
-                    Delete
-                  </MenuItem>
-                </Menu>
+              <Td className="hidden @3xl:table-cell text-muted whitespace-nowrap">{years ?? <span className="text-faint">–</span>}</Td>
+              <Td className="hidden @lg:table-cell py-1">{decision}</Td>
+              <Td className="hidden @lg:table-cell px-1 py-1">
+                <IconButton icon={Trash2} label={`Delete ${name}`} onClick={() => actions.remove([candidate])} />
               </Td>
             </ClickableRow>
           );

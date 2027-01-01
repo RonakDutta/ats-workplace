@@ -1,3 +1,5 @@
+import { clearCache } from "./cache";
+
 export const TOKEN_KEY = "ats_token";
 export const USER_KEY = "ats_user";
 
@@ -19,6 +21,7 @@ export function getUser() {
 }
 
 export function setSession(token, user) {
+  clearCache();
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
@@ -29,6 +32,7 @@ export function getAccountType() {
 }
 
 export function clearSession() {
+  clearCache();
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 }
