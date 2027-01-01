@@ -107,7 +107,7 @@ function Overview({ roles, candidates, setList }) {
               hint="Best matches without a decision"
               aside={
                 waiting.length > REVIEW_LIMIT && (
-                  <Link to="/candidates?status=new" className="link text-[13px]">
+                  <Link to="/candidates?status=new" className="link text-[13px] py-3 -my-3">
                     See all {waiting.length}
                   </Link>
                 )

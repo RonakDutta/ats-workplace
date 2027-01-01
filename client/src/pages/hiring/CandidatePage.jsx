@@ -116,7 +116,7 @@ function Report({ crumbs, role, ranked, index, setList }) {
             <Card title="Notes" hint="Only you can see these" className="print:hidden">
               <Notes value={candidate.notes ?? ""} onSave={(notes) => actions.setNotes(candidate.id, notes)} />
             </Card>
-            <JobDescription role={role} marks={skillMarks(candidate)} />
+            <JobDescription brief role={role} marks={skillMarks(candidate)} />
           </>
         }
       >
@@ -138,14 +138,14 @@ function Contact({ candidate }) {
   const years = formatYears(candidate.years_experience);
   if (!email && !phone && !years) return candidate.filename;
   return (
-    <span className="flex flex-wrap gap-x-4 gap-y-0.5">
+    <span className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
       {email && (
-        <a href={`mailto:${email}`} className="link break-all">
+        <a href={`mailto:${email}`} className="link inline-flex items-center min-h-9 pointer-fine:min-h-0 break-all">
           {email}
         </a>
       )}
       {phone && (
-        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="link whitespace-nowrap">
+        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="link inline-flex items-center min-h-9 pointer-fine:min-h-0 whitespace-nowrap">
           {phone}
         </a>
       )}

@@ -13,6 +13,7 @@ const VARIANTS = {
 const SIZES = {
   sm: "h-9.5 pointer-fine:h-8 px-3 pointer-fine:px-2.5 text-[13px] gap-1.5",
   md: "h-11 pointer-fine:h-9 px-3.5 text-[14px] gap-2",
+  lg: "h-12.5 px-5.5 text-[16px] gap-2",
 };
 
 function buttonClasses({ variant = "secondary", size = "md", className }) {

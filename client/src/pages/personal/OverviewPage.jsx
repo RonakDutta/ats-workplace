@@ -133,7 +133,7 @@ function Overview({ jobs, resumes }) {
           title="Latest scores"
           aside={
             jobs.length > RECENT && (
-              <Link to="/scores" className="link text-[13px]">
+              <Link to="/scores" className="link text-[13px] py-3 -my-3">
                 See all {jobs.length}
               </Link>
             )

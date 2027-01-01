@@ -120,7 +120,7 @@ function Report({ job, setJob }) {
         side={
           <>
             {job.scores.length > (scored ? 1 : 0) && <ResumeComparison job={job} scoringId={scoringId} onShow={showResume} onScore={scoreWith} />}
-            <JobDescription role={job} nameLabel="Job title and company" marks={skillMarks(job)} onSave={saveDescription} disabled={busy} />
+            <JobDescription brief role={job} nameLabel="Job title and company" marks={skillMarks(job)} onSave={saveDescription} disabled={busy} />
           </>
         }
       >

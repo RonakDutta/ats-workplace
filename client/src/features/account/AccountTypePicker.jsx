@@ -17,7 +17,7 @@ export default function AccountTypePicker({ value, onChange, disabled }) {
           className={cn(
             "flex items-center gap-3 px-3 py-2.5 rounded-lg border cursor-pointer transition-colors duration-150",
             "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent",
-            value === type ? "border-accent bg-accent-soft" : "border-line-strong hover:bg-hover",
+            value === type ? "border-accent bg-accent-soft" : "border-line-strong bg-sheet hover:bg-hover",
           )}
         >
           <input

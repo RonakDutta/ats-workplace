@@ -63,7 +63,7 @@ export default function ResumesPage() {
                   const scores = scoresOf(resume);
                   return (
                     <ClickableRow key={resume.id} onOpen={() => navigate(`/resumes/${resume.id}`)}>
-                      <Td className="max-w-0">
+                      <Td className="max-w-0 @max-lg:w-full">
                         <span className="flex items-center gap-3">
                           <Initials name={resume.name} icon={FileText} className="@max-lg:hidden" />
                           <span className="min-w-0">

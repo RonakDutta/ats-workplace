@@ -25,9 +25,9 @@ api.interceptors.response.use(
       error.response &&
       (error.response.status === 401 || error.response.status === 403)
     ) {
-      if (typeof window !== "undefined" && window.location.pathname !== "/auth") {
+      if (typeof window !== "undefined" && !["/signin", "/signup"].includes(window.location.pathname)) {
         clearSession();
-        window.location.href = "/auth";
+        window.location.href = "/signin";
       }
     }
     return Promise.reject(error);

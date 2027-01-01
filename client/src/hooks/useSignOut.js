@@ -17,7 +17,7 @@ export default function useSignOut() {
     if (!ok) return;
     await finishDeletes();
     clearSession();
-    navigate("/auth");
+    navigate("/");
     toast.success("Signed out");
   };
 }

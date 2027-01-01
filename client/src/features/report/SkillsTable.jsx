@@ -40,8 +40,8 @@ export default function SkillsTable({ report }) {
         <Table>
           <thead>
             <tr>
-              <Th className="w-40">Skill</Th>
-              <Th className="w-28">Status</Th>
+              <Th className="@max-lg:w-full @lg:w-40">Skill</Th>
+              <Th className="w-32">Status</Th>
               <Th className="hidden @2xl:table-cell w-28">Importance</Th>
               <Th className="hidden @lg:table-cell">Where it shows</Th>
             </tr>

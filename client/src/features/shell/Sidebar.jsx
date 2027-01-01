@@ -27,7 +27,7 @@ export default function Sidebar() {
   return (
     <div className="flex flex-col h-full bg-sheet border-r border-line pt-[env(safe-area-inset-top,0px)] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
       <div className="flex items-center h-14 px-4 shrink-0">
-        <Link to="/" aria-label="ATS Workplace, home" className="rounded-md">
+        <Link to="/" aria-label="ATS Workplace, home" className="flex rounded-md">
           <Logo />
         </Link>
       </div>
