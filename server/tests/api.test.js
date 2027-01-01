@@ -62,7 +62,7 @@ test("signup checks its fields and login needs the right password", async () => 
 });
 
 test("every other route needs a valid token", async () => {
-  for (const path of ["/roles", "/candidates", "/metrics", "/jobs", "/resumes"]) {
+  for (const path of ["/roles", "/candidates", "/jobs", "/resumes"]) {
     assert.equal((await request("GET", path)).status, 401);
   }
   assert.equal((await request("POST", "/analyze", { form: resumeForm(role.id, ["a.pdf"]) })).status, 401);
@@ -127,7 +127,7 @@ test("editing the description marks scores as outdated until they are re-scored"
   assert.match(ml.requests.at(-1), /Built a dashboard in React/);
 });
 
-test("roles come with counts and metrics add up", async () => {
+test("roles come with counts", async () => {
   const { token } = owner;
   const roles = (await request("GET", "/roles", { token })).body;
   assert.equal(roles[0].candidate_count, 1);
@@ -135,15 +135,6 @@ test("roles come with counts and metrics add up", async () => {
   assert.equal(roles[0].maybe_count, 0);
   assert.equal(roles[0].rejected_count, 0);
   assert.equal(roles[0].average_score, 35);
-
-  const { totals, skillGaps, perDay } = (await request("GET", "/metrics", { token })).body;
-  assert.equal(totals.candidates, 1);
-  assert.equal(totals.weak, 1);
-  assert.deepEqual(skillGaps, [{ skill: "GraphQL", missing: 1, asked: 1 }]);
-  assert.equal(perDay[0].count, 1);
-
-  const empty = (await request("GET", "/metrics", { token: stranger.token })).body;
-  assert.equal(empty.totals.candidates, 0);
 });
 
 test("bad uploads and ids get a clear answer", async () => {

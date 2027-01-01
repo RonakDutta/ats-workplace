@@ -1,5 +1,6 @@
 import React from "react";
 import toast from "react-hot-toast";
+import { clearCache } from "./cache";
 import { REFRESH, announce } from "./events";
 
 const UNDO_TIME = 6000;
@@ -31,6 +32,7 @@ export function deleteWithUndo({ ids, message, commit }) {
   };
   const timer = setTimeout(finish, UNDO_TIME);
   ids.forEach((id) => waiting.set(id, finish));
+  clearCache();
 
   const undo = (toastId) => {
     clearTimeout(timer);

@@ -107,7 +107,7 @@ export default function Menu({ trigger, align = "end", width = 224, children }) 
               maxHeight: "min(65dvh, 26rem)",
               visibility: pos ? "visible" : "hidden",
             }}
-            className="z-70 p-1.5 overflow-y-auto overscroll-contain bg-sheet text-ink rounded-xl shadow-float"
+            className="z-70 p-1 overflow-y-auto overscroll-contain bg-sheet text-ink rounded-lg shadow-float"
             onClick={() => setOpen(false)}
           >
             {children}
@@ -132,11 +132,11 @@ export function MenuItem({
       type="button"
       role="menuitem"
       className={cn(
-        "w-full flex items-center gap-2.5 px-2.5 min-h-11 pointer-fine:min-h-8.5 rounded-md text-[14.5px] text-left disabled:opacity-40 disabled:pointer-events-none",
+        "w-full flex items-center gap-2.5 px-2.5 min-h-11 pointer-fine:min-h-8.5 rounded-md text-[14px] text-left disabled:opacity-40 disabled:pointer-events-none",
         danger
           ? "text-danger hover:bg-danger-soft"
           : selected
-            ? "bg-hover text-ink font-semibold"
+            ? "bg-hover text-ink font-medium"
             : "text-ink hover:bg-hover",
         className,
       )}
@@ -150,5 +150,5 @@ export function MenuItem({
 }
 
 export function MenuSeparator() {
-  return <div className="-mx-1.5 my-1.5 h-px bg-line" />;
+  return <div className="-mx-1 my-1 h-px bg-line" />;
 }

@@ -1,20 +1,16 @@
-import { BarChart3, Files, House, Plus, Users } from "lucide-react";
+import { Briefcase, FileText, Gauge, LayoutDashboard, ListChecks, Users } from "lucide-react";
 
-/** The fixed pages of each kind of account, for the sidebar and the search. */
+/** The pages of each kind of account, for the sidebar and the search. */
 export const NAVIGATION = {
-  recruiter: {
-    links: [
-      { to: "/", label: "Home", icon: House, end: true },
-      { to: "/candidates", label: "Candidates", icon: Users },
-      { to: "/insights", label: "Insights", icon: BarChart3 },
-    ],
-    action: { to: "/new", label: "New role", icon: Plus },
-  },
-  seeker: {
-    links: [
-      { to: "/", label: "My jobs", icon: House, end: true },
-      { to: "/resumes", label: "My resumes", icon: Files },
-    ],
-    action: { to: "/check", label: "Check a job", icon: Plus },
-  },
+  seeker: [
+    { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+    { to: "/score", label: "Score a resume", icon: Gauge },
+    { to: "/scores", label: "My scores", icon: ListChecks },
+    { to: "/resumes", label: "My resumes", icon: FileText },
+  ],
+  recruiter: [
+    { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+    { to: "/roles", label: "Roles", icon: Briefcase },
+    { to: "/candidates", label: "Candidates", icon: Users },
+  ],
 };

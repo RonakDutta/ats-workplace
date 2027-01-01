@@ -3,8 +3,6 @@ import { HttpError } from "../middleware/errorMiddleware.js";
 import { scoreResume } from "../services/mlService.js";
 import { findResume } from "./resumeController.js";
 
-const STAGES = ["saved", "applied", "interview", "offer", "rejected"];
-
 const readTitle = (value) => {
   const title = String(value ?? "").trim();
   if (!title) throw new HttpError(400, "Give the job a name.");
@@ -23,7 +21,7 @@ const readDescription = (value) => {
  * or the description changed after the score was made.
  */
 const ROWS = `
-  SELECT jobs.id, jobs.title, jobs.description, jobs.stage, jobs.created_at,
+  SELECT jobs.id, jobs.title, jobs.description, jobs.created_at,
          jobs.resume_id AS picked_id,
          resumes.id AS resume_id, resumes.name AS resume_name,
          job_scores.score, job_scores.previous_score, job_scores.result, job_scores.checked_at,
@@ -42,7 +40,7 @@ const ORDER = "ORDER BY jobs.created_at DESC, jobs.id, job_scores.score DESC NUL
  * report of the one in use. That is the resume they picked, or else the best.
  */
 const toJob = (rows) => {
-  const { id, title, description, stage, created_at, picked_id } = rows[0];
+  const { id, title, description, created_at, picked_id } = rows[0];
   const checked = rows.filter((row) => row.score !== null);
   const used = checked.find((row) => row.resume_id === picked_id) ?? checked[0];
 
@@ -51,7 +49,6 @@ const toJob = (rows) => {
     id,
     title,
     description,
-    stage,
     created_at,
     is_picked: Boolean(used) && used.resume_id === picked_id,
     resume_id: used?.resume_id ?? null,
@@ -90,27 +87,24 @@ export const getJobById = async (req, res) => {
   res.json(await findJob(req.params.id, req.user.id));
 };
 
-/** Changes only what is sent: `title`, `description`, `stage` or `resume_id`, where null means the best one. */
+/** Changes only what is sent: `title`, `description` or `resume_id`, where null means the best one. */
 export const updateJob = async (req, res) => {
-  const { title, description, stage, resume_id: resumeId } = req.body ?? {};
+  const { title, description, resume_id: resumeId } = req.body ?? {};
   const job = await findJob(req.params.id, req.user.id);
 
-  if (stage !== undefined && !STAGES.includes(stage)) throw new HttpError(400, "Unknown stage.");
   if (resumeId) await findResume(resumeId, req.user.id);
 
   await pool.query(
     `UPDATE jobs
      SET title = COALESCE($1, title),
          description = COALESCE($2, description),
-         stage = COALESCE($3, stage),
-         resume_id = CASE WHEN $4 THEN $5::uuid ELSE resume_id END,
+         resume_id = CASE WHEN $3 THEN $4::uuid ELSE resume_id END,
          description_changed_at =
            CASE WHEN description = COALESCE($2, description) THEN description_changed_at ELSE NOW() END
-     WHERE id = $6`,
+     WHERE id = $5`,
     [
       title === undefined ? null : readTitle(title),
       description === undefined ? null : readDescription(description),
-      stage ?? null,
       resumeId !== undefined,
       resumeId || null,
       job.id,

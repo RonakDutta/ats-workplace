@@ -67,7 +67,7 @@ test("a saved job has no score until a resume is checked against it", async () =
   const created = await request("POST", "/jobs", { token, body: JOB });
   job = created.body;
   assert.equal(created.status, 201);
-  assert.deepEqual([job.score, job.resume_id, job.stage, job.is_picked], [null, null, "saved", false]);
+  assert.deepEqual([job.score, job.resume_id, job.is_picked], [null, null, false]);
   assert.deepEqual(job.scores.map(({ score, needs_check }) => [score, needs_check]), [[null, true], [null, true]]);
   assert.equal((await request("POST", "/jobs", { token, body: { title: "x" } })).status, 400);
 });
@@ -86,10 +86,9 @@ test("every resume gets its own score and the best one is used", async () => {
 
 test("another resume can be picked, and the pick survives other changes", async () => {
   assert.equal((await patch({ resume_id: general.id })).score, 40);
-  const moved = await patch({ stage: "applied" });
-  assert.deepEqual([moved.stage, moved.score, moved.is_picked], ["applied", 40, true]);
+  const renamed = await patch({ title: "Frontend at Acme" });
+  assert.deepEqual([renamed.title, renamed.score, renamed.is_picked], ["Frontend at Acme", 40, true]);
   assert.equal((await patch({ resume_id: null })).score, 60);
-  assert.equal((await request("PATCH", `/jobs/${job.id}`, { token, body: { stage: "hired" } })).status, 400);
   assert.equal((await request("PATCH", `/jobs/${job.id}`, { token, body: { resume_id: MISSING_ID } })).status, 404);
 });
 
@@ -152,7 +151,7 @@ test("deleting a resume keeps the job and falls back to the next best score", as
 
   await request("DELETE", `/resumes/${general.id}`, { token });
   const empty = await load();
-  assert.deepEqual([empty.score, empty.stage, empty.scores], [null, "applied", []]);
+  assert.deepEqual([empty.score, empty.scores], [null, []]);
 });
 
 test("there is a limit on how many resumes can be kept", async () => {
@@ -181,7 +180,7 @@ test("a database from the one-resume version keeps its resume, jobs and scores",
   const [resume] = (await request("GET", "/resumes", { token })).body;
   assert.equal(resume.name, "My CV");
   const [old] = (await request("GET", "/jobs", { token })).body;
-  assert.deepEqual([old.score, old.previous_score, old.resume_id, old.stage], [64, 50, resume.id, "saved"]);
+  assert.deepEqual([old.score, old.previous_score, old.resume_id], [64, 50, resume.id]);
   assert.deepEqual(old.matched_skills, ["React"]);
 
   // Running it again later must not bring a deleted score back, and new jobs still save.

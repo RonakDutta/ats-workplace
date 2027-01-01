@@ -44,7 +44,7 @@ export function ConfirmProvider({ children }) {
         describedBy={request?.description ? "confirm-description" : undefined}
       >
         <form onSubmit={handleSubmit} className="p-5 sm:p-6">
-          <h2 id="confirm-title" className="font-display text-[20px] leading-snug font-bold break-words">
+          <h2 id="confirm-title" className="text-[17px] leading-snug font-semibold break-words">
             {request?.title}
           </h2>
           {request?.description && (

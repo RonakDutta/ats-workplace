@@ -5,7 +5,6 @@ import accountRoutes from "./routes/accountRoutes.js";
 import roleRoutes from "./routes/roleRoutes.js";
 import candidateRoutes from "./routes/candidateRoutes.js";
 import analyzeRoutes from "./routes/analyzeRoutes.js";
-import metricsRoutes from "./routes/metricsRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
 import { authenticateToken } from "./middleware/authMiddleware.js";
@@ -28,7 +27,6 @@ app.use("/api/account", accountRoutes);
 app.use("/api/roles", roleRoutes);
 app.use("/api/candidates", candidateRoutes);
 app.use("/api/analyze", analyzeRoutes);
-app.use("/api/metrics", metricsRoutes);
 
 // For job seekers.
 app.use("/api/resumes", resumeRoutes);

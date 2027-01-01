@@ -1,5 +1,4 @@
 import axios from "axios";
-import { SAVED, announce } from "../lib/events";
 import { clearSession, getToken } from "../lib/session";
 import { isDeleted } from "../lib/undo";
 
@@ -20,10 +19,7 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => {
-    if (response.config.method !== "get") announce(SAVED);
-    return response;
-  },
+  (response) => response,
   (error) => {
     if (
       error.response &&
@@ -79,9 +75,6 @@ export const analyzeResume = (roleId, file, { apiKey, strictness }) => {
   form.append("candidates", file);
   return data(api.post("/analyze", form));
 };
-
-// Insights
-export const getMetrics = () => data(api.get("/metrics"));
 
 // A job seeker's resumes
 const resumeForm = (file) => {

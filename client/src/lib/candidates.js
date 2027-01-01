@@ -1,11 +1,25 @@
 import { tierFor } from "./score";
 
 export const STATUSES = [
-  { id: "new", label: "To review", tone: "tone-blue" },
-  { id: "shortlisted", label: "Shortlisted", tone: "tone-green" },
-  { id: "maybe", label: "Maybe", tone: "tone-yellow" },
-  { id: "rejected", label: "Rejected", tone: "tone-pink" },
+  { id: "new", label: "To review", tone: "tone-info" },
+  { id: "shortlisted", label: "Shortlisted", tone: "tone-good" },
+  { id: "maybe", label: "Maybe", tone: "tone-warn" },
+  { id: "rejected", label: "Rejected", tone: "tone-bad" },
 ];
+
+/** What can be decided about someone, and the key that does it on their page. */
+export const DECISIONS = [
+  { id: "shortlisted", label: "Shortlist", key: "s", tone: "tone-good" },
+  { id: "maybe", label: "Maybe", key: "m", tone: "tone-warn" },
+  { id: "rejected", label: "Reject", key: "r", tone: "tone-bad" },
+];
+
+/** How many people got each decision, best first, for `SplitBar`. `countOf` gives the number for a status. */
+export const decisionParts = (countOf) =>
+  ["shortlisted", "maybe", "new", "rejected"].map((id) => ({
+    ...STATUSES.find((status) => status.id === id),
+    value: countOf(id),
+  }));
 
 export const statusLabel = (id) => STATUSES.find((status) => status.id === id)?.label ?? "To review";
 
@@ -31,16 +45,17 @@ export function askedSkills(report) {
   };
 }
 
-/** Marks for `Highlight`: green for what the resume has, pink for what it lacks. */
+/** Marks for `Highlight`: what the resume has, and what it lacks. Extras it lacks are grey. */
 export function skillMarks(report) {
-  const { found, missing } = askedSkills(report);
+  const { found } = askedSkills(report);
   return [
-    { words: missing, tone: "tone-pink" },
-    { words: found, tone: "tone-green" },
+    { words: report.missing_skills ?? [], tone: "tone-bad" },
+    { words: report.missing_preferred ?? [], tone: "tone-plain" },
+    { words: found, tone: "tone-good" },
   ];
 }
 
-export const candidatePath = (candidate) => `/role/${candidate.role_id}/candidate/${candidate.id}`;
+export const candidatePath = (candidate) => `/roles/${candidate.role_id}/candidates/${candidate.id}`;
 
 export const SORTS = {
   score: { label: "Best match", compare: (a, b) => b.score - a.score },

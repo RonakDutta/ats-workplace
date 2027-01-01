@@ -40,10 +40,10 @@ export default function Notes({ value, onSave }) {
         onChange={handleChange}
         maxLength={5000}
         aria-label="Notes"
-        placeholder="Interview questions, impressions, next steps"
+        placeholder="Questions to ask, impressions, next steps"
         className="min-h-28"
       />
-      <p role="status" className="mt-1.5 h-5 text-[14px] text-faint">
+      <p role="status" className="mt-1.5 h-5 text-[13px] text-faint">
         {LABELS[state]}
       </p>
     </>

@@ -1,76 +1,67 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ---------------------------------------------------------------------------
    Palette
-   A resume marked up with highlighters: white paper, blue-black ink, ballpoint
-   blue for actions, and four marker colours that always mean the same thing.
+   A quiet dashboard: near white canvas, white cards with a hairline border,
+   neutral greys, and one petrol accent for actions and plain data.
 
-     green   found, strong, yes        yellow  partly there, maybe
-     pink    missing, weak, no         blue    waiting for someone
+   Three colours carry a judgement and are used for nothing else:
 
-   Pick one with a `tone-*` class. Inside it, `tone` is the marker itself,
-   `tone-soft` a tint, `tone-ink` readable text and `tone-mark` a small solid
-   shape such as a dot or a bar.
+     good   strong match, found, shortlisted
+     warn   close, maybe
+     bad    weak match, rejected
+
+   Pick one with a `tone-*` class. Inside it `tone-soft` is a tint, `tone-ink`
+   readable text, and `tone-mark` a solid shape such as a dot or a bar.
+   The marks were checked for colour blindness next to each other, in the order
+   good, warn, info, bad. `gap` only ever sits beside the accent.
 --------------------------------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
+  --canvas: #fafafa;
   --sheet: #ffffff;
-  --sunken: #f6f6fb;
-  --hover: #f4f4fa;
-  --fill: #e9e9f2;
+  --sunken: #f7f7f8;
+  --hover: #f4f4f5;
+  --fill: #ececee;
 
-  --line: #e5e5ef;
-  --line-strong: #c4c5d6;
+  --line: #e6e6e9;
+  --line-strong: #d4d4d9;
 
-  --ink: #17193a;
-  --muted: #474a68;
-  --faint: #696c8a;
+  --ink: #18181b;
+  --muted: #47474e;
+  --faint: #6b6b73;
 
-  --accent: #2b45d4;
-  --accent-hover: #1f34ab;
-  --accent-soft: #e8ecff;
+  --accent: #08708f;
+  --accent-hover: #065a74;
+  --accent-soft: #e6f4f9;
   --on-accent: #ffffff;
-  --danger: #b0174c;
-  --danger-soft: #ffe8ef;
+  --danger: #b8282f;
+  --danger-soft: #fdecec;
 
-  --side: #17193a;
-  --side-hover: rgb(255 255 255 / 0.08);
-  --side-active: rgb(255 255 255 / 0.15);
-  --side-line: rgb(255 255 255 / 0.12);
-  --side-ink: #ffffff;
-  --side-muted: #b9bbd6;
+  --good-mark: #12935a;
+  --good-soft: #e7f6ee;
+  --good-ink: #0d7a49;
+  --warn-mark: #e5a50a;
+  --warn-soft: #fdf3da;
+  --warn-ink: #8a5a00;
+  --bad-mark: #d9434a;
+  --bad-soft: #fdecec;
+  --bad-ink: #b8282f;
+  --info-mark: #0b7ea4;
+  --info-soft: #e6f4f9;
+  --info-ink: #08708f;
+  --plain-mark: #a1a1aa;
+  --plain-soft: #f1f1f3;
+  --plain-ink: #52525b;
+  --gap-mark: #e8833a;
 
-  --green-soft: #dff8e8;
-  --green-ink: #0b6138;
-  --yellow-soft: #fff5c4;
-  --yellow-ink: #6b5000;
-  --pink-soft: #ffe4ed;
-  --pink-ink: #a3174f;
-  --blue-soft: #e8ecff;
-  --blue-ink: #2740c4;
-  --grey-soft: #f0f0f6;
-  --grey-ink: #54577a;
-
-  /* The markers are as bright in dark mode, always with dark ink on top. */
-  --green: #a4efc0;
-  --yellow: #ffe45e;
-  --pink: #ffb9d0;
-  --blue: #bccaff;
-  --grey: #dadbe7;
-  --on-tone: #17193a;
-
-  --green-mark: #26b268;
-  --yellow-mark: #e9b90a;
-  --pink-mark: #ee5488;
-  --blue-mark: #4c67f2;
-  --grey-mark: #9b9eb8;
-
-  --scrim: rgb(23 25 58 / 0.45);
-  --sheet-dimmed: #9697a6; /* sheet under the scrim */
-  --float: 0 0 0 1px rgb(23 25 58 / 0.08), 0 12px 32px -8px rgb(23 25 58 / 0.25);
-  --paper: 0 0 0 1px rgb(23 25 58 / 0.08), 0 6px 16px -6px rgb(23 25 58 / 0.18);
+  --scrim: rgb(24 24 27 / 0.4);
+  --float: 0 0 0 1px rgb(24 24 27 / 0.07), 0 4px 8px -2px rgb(24 24 27 / 0.08), 0 16px 32px -8px rgb(24 24 27 / 0.16);
+  --raise: 0 1px 2px 0 rgb(24 24 27 / 0.05);
 }
 
 /* Screen only, so a page printed from dark mode still comes out black on white. */
@@ -78,80 +69,60 @@
   .dark {
     color-scheme: dark;
 
-    --sheet: #15162b;
-    --sunken: #1c1e38;
-    --hover: #1f213d;
-    --fill: #2c2f50;
+    --canvas: #111112;
+    --sheet: #191919;
+    --sunken: #1e1e20;
+    --hover: #242427;
+    --fill: #2e2e32;
 
-    --line: #2a2c4a;
-    --line-strong: #4a4d74;
+    --line: #2a2a2e;
+    --line-strong: #3d3d43;
 
-    --ink: #f0f0fa;
-    --muted: #c4c6de;
-    --faint: #989bbb;
+    --ink: #f4f4f5;
+    --muted: #c9c9cf;
+    --faint: #9e9ea6;
 
-    --accent: #a9b9ff;
-    --accent-hover: #c5d0ff;
-    --accent-soft: #262e5e;
-    --on-accent: #15162b;
-    --danger: #ff9dbd;
-    --danger-soft: #431b30;
+    --accent: #4bb8dc;
+    --accent-hover: #74cbe8;
+    --accent-soft: #14303a;
+    --on-accent: #0b1518;
+    --danger: #f58e92;
+    --danger-soft: #331a1b;
 
-    --side: #0d0e1f;
+    --good-mark: #16905a;
+    --good-soft: #16291f;
+    --good-ink: #5fd39a;
+    --warn-mark: #c6940f;
+    --warn-soft: #2e2510;
+    --warn-ink: #f0bd4a;
+    --bad-mark: #e05a60;
+    --bad-soft: #331a1b;
+    --bad-ink: #f58e92;
+    --info-mark: #2a9fc4;
+    --info-soft: #14303a;
+    --info-ink: #74cbe8;
+    --plain-mark: #71717a;
+    --plain-soft: #28282b;
+    --plain-ink: #c9c9cf;
+    --gap-mark: #d9722b;
 
-    --green-soft: #153b2a;
-    --green-ink: #a4efc0;
-    --yellow-soft: #3e350f;
-    --yellow-ink: #ffe45e;
-    --pink-soft: #451b30;
-    --pink-ink: #ffb9d0;
-    --blue-soft: #262e5e;
-    --blue-ink: #bccaff;
-    --grey-soft: #292b48;
-    --grey-ink: #c4c6de;
-
-    --scrim: rgb(4 5 16 / 0.65);
-    --sheet-dimmed: #0a0a19; /* sheet under the scrim */
-    --float: 0 0 0 1px #34375a, 0 16px 40px -8px rgb(0 0 0 / 0.6);
-    --paper: 0 0 0 1px #34375a;
+    --scrim: rgb(0 0 0 / 0.6);
+    --float: 0 0 0 1px #35353b, 0 16px 40px -8px rgb(0 0 0 / 0.6);
+    --raise: none;
   }
 }
 
-.tone-green {
-  --tone: var(--green);
-  --tone-soft: var(--green-soft);
-  --tone-ink: var(--green-ink);
-  --tone-mark: var(--green-mark);
-}
-.tone-yellow {
-  --tone: var(--yellow);
-  --tone-soft: var(--yellow-soft);
-  --tone-ink: var(--yellow-ink);
-  --tone-mark: var(--yellow-mark);
-}
-.tone-pink {
-  --tone: var(--pink);
-  --tone-soft: var(--pink-soft);
-  --tone-ink: var(--pink-ink);
-  --tone-mark: var(--pink-mark);
-}
-.tone-blue {
-  --tone: var(--blue);
-  --tone-soft: var(--blue-soft);
-  --tone-ink: var(--blue-ink);
-  --tone-mark: var(--blue-mark);
-}
-.tone-grey {
-  --tone: var(--grey);
-  --tone-soft: var(--grey-soft);
-  --tone-ink: var(--grey-ink);
-  --tone-mark: var(--grey-mark);
-}
+.tone-good { --tone-mark: var(--good-mark); --tone-soft: var(--good-soft); --tone-ink: var(--good-ink); }
+.tone-warn { --tone-mark: var(--warn-mark); --tone-soft: var(--warn-soft); --tone-ink: var(--warn-ink); }
+.tone-bad { --tone-mark: var(--bad-mark); --tone-soft: var(--bad-soft); --tone-ink: var(--bad-ink); }
+.tone-info { --tone-mark: var(--info-mark); --tone-soft: var(--info-soft); --tone-ink: var(--info-ink); }
+.tone-plain { --tone-mark: var(--plain-mark); --tone-soft: var(--plain-soft); --tone-ink: var(--plain-ink); }
+.tone-gap { --tone-mark: var(--gap-mark); --tone-soft: var(--warn-soft); --tone-ink: var(--warn-ink); }
 
 @theme inline {
-  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
+  --color-canvas: var(--canvas);
   --color-sheet: var(--sheet);
   --color-sunken: var(--sunken);
   --color-hover: var(--hover);
@@ -169,22 +140,12 @@
   --color-danger-soft: var(--danger-soft);
   --color-scrim: var(--scrim);
 
-  --color-side: var(--side);
-  --color-side-hover: var(--side-hover);
-  --color-side-active: var(--side-active);
-  --color-side-line: var(--side-line);
-  --color-side-ink: var(--side-ink);
-  --color-side-muted: var(--side-muted);
-
-  --color-tone: var(--tone);
+  --color-tone-mark: var(--tone-mark);
   --color-tone-soft: var(--tone-soft);
   --color-tone-ink: var(--tone-ink);
-  --color-tone-mark: var(--tone-mark);
-  --color-on-tone: var(--on-tone);
-  --color-marker: var(--yellow);
 
   --shadow-float: var(--float);
-  --shadow-paper: var(--paper);
+  --shadow-raise: var(--raise);
 }
 
 @layer base {
@@ -194,8 +155,8 @@
 
   /* Always keep room for the scrollbar on desktop, so nothing moves when it comes or goes. */
   html {
-    background-color: var(--sheet);
-    scroll-padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
+    background-color: var(--canvas);
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
     scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
   @media (width >= 64rem) {
@@ -204,22 +165,12 @@
     }
   }
 
-  /* That room is outside the page, so whatever reaches the edge has to colour it too. */
-  html:has([aria-modal="true"]) {
-    background-color: var(--sheet-dimmed);
-  }
-  @media (width >= 64rem) {
-    html:has([data-dark-edge]) {
-      background-color: var(--side);
-    }
-  }
-
   body {
     min-height: 100dvh;
-    background-color: var(--sheet);
+    background-color: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.5;
     overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
@@ -237,10 +188,6 @@
     text-wrap: pretty;
   }
 
-  :where(a, code) {
-    overflow-wrap: anywhere;
-  }
-
   :where(a, button, input, select, textarea, label) {
     touch-action: manipulation;
   }
@@ -254,56 +201,31 @@
     cursor: pointer;
   }
 
+  /* A skill pointed out in running text. */
   mark {
-    background-color: var(--tone);
-    color: var(--on-tone);
-    padding: 0.05em 0.22em;
-    border-radius: 0.45em 0.15em 0.4em 0.2em;
+    background-color: var(--tone-soft);
+    color: var(--tone-ink);
+    font-weight: 550;
+    padding: 0.05em 0.25em;
+    border-radius: 4px;
     box-decoration-break: clone;
-    print-color-adjust: exact;
   }
 }
 
 @layer components {
   .link {
     color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
+    font-weight: 500;
     text-underline-offset: 3px;
   }
   .link:hover {
-    color: var(--accent-hover);
-    text-decoration-thickness: 2px;
-  }
-
-  /* A swipe of a highlighter: flat colour with uneven ends. */
-  .swipe {
-    background-color: var(--tone);
-    color: var(--on-tone);
-    border-radius: 0.55em 0.2em 0.5em 0.25em;
-    print-color-adjust: exact;
-  }
-
-  /* Dark surfaces need a light focus ring. */
-  .on-side :focus-visible {
-    outline-color: var(--yellow);
-    outline-offset: -2px;
+    text-decoration: underline;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .slide-in {
-    animation: slide-in 180ms ease-out;
-  }
-  @keyframes slide-in {
-    from {
-      transform: translateX(24px);
-      opacity: 0;
-    }
-  }
-
   .drawer-in {
-    animation: drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: drawer-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes drawer-in {
     from {
@@ -312,7 +234,7 @@
   }
 
   .scrim-in {
-    animation: scrim-in 180ms ease-out;
+    animation: scrim-in 160ms ease-out;
   }
   @keyframes scrim-in {
     from {
@@ -321,12 +243,25 @@
   }
 
   .sheet-up {
-    animation: sheet-up 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: sheet-up 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes sheet-up {
     from {
-      transform: translateY(24px);
+      transform: translateY(16px);
       opacity: 0;
+    }
+  }
+
+  /* Scoring takes as long as it takes, so this only says that it is running. */
+  .working {
+    animation: working 1.4s ease-in-out infinite;
+  }
+  @keyframes working {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
     }
   }
 }
@@ -344,8 +279,14 @@
   html {
     color-scheme: light !important;
   }
+  html,
   body {
     background: none;
-    font-size: 10.5pt;
+  }
+  body {
+    font-size: 10pt;
+  }
+  * {
+    print-color-adjust: exact;
   }
 }

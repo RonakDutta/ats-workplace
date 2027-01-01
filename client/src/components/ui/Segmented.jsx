@@ -1,14 +1,10 @@
 import React from "react";
 import { cn } from "../../lib/cn";
 
-/** A few options side by side, one of them chosen. */
-export default function Segmented({ label, value, onChange, options, className }) {
+/** A few options side by side, one of them chosen. `options` are `{ value, label, icon, count }`. */
+export default function Segmented({ label, value, onChange, options, disabled, className }) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className={cn("inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-lg bg-fill p-0.5 gap-0.5", className)}
-    >
+    <div role="group" aria-label={label} className={cn("inline-flex max-w-full overflow-x-auto [scrollbar-width:none] rounded-lg bg-fill p-0.5", className)}>
       {options.map((option) => {
         const active = option.value === value;
         const Icon = option.icon;
@@ -17,14 +13,16 @@ export default function Segmented({ label, value, onChange, options, className }
             key={option.value}
             type="button"
             aria-pressed={active}
+            disabled={disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex flex-1 sm:flex-none items-center justify-center gap-1 sm:gap-1.5 min-h-9 pointer-fine:min-h-8 px-2 sm:px-2.5 rounded-md text-[13.5px] sm:text-[14px] font-semibold whitespace-nowrap transition-colors duration-150",
-              active ? "bg-sheet text-ink shadow-paper" : "text-muted hover:text-ink",
+              "inline-flex flex-1 items-center justify-center gap-1.5 min-h-10 pointer-fine:min-h-7.5 px-2.5 rounded-md text-[13px] font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2 disabled:opacity-60",
+              active ? "bg-sheet text-ink shadow-raise" : "text-muted hover:text-ink",
             )}
           >
             {Icon && <Icon className="size-4 shrink-0" />}
             {option.label}
+            {option.count != null && <span className="text-faint font-normal tabular-nums">{option.count}</span>}
           </button>
         );
       })}
