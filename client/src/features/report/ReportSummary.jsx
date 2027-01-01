@@ -1,7 +1,7 @@
 import React from "react";
 import Meter from "../../components/charts/Meter";
 import { ScoreGauge } from "../../components/Score";
-import Card from "../../components/ui/Card";
+import Showpiece from "../../components/Showpiece";
 
 const count = (list) => list?.length ?? 0;
 
@@ -16,31 +16,31 @@ export default function ReportSummary({ report, label, badge, children }) {
   const skillShare = breakdown && Math.round(breakdown.keyword_weight * 100);
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 @lg:flex-nowrap @lg:justify-start">
+    <Showpiece>
+      <div className="grid justify-items-center gap-x-9 gap-y-5 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:items-center">
         <ScoreGauge value={report.score} />
-        <div className="min-w-0 @max-lg:text-center">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 @max-lg:justify-center">
-            <p className="text-[18px] font-semibold tracking-[-0.01em]">{label}</p>
+        <div className="w-full">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-[24px] leading-tight font-semibold tracking-[-0.02em]">{label}</p>
             {badge}
           </div>
-          {report.ai_summary && <p className="mt-1 text-muted max-w-[62ch]">{report.ai_summary}</p>}
-          {children && <div className="mt-3">{children}</div>}
+          {report.ai_summary && <p className="mt-1.5 text-muted max-w-[62ch]">{report.ai_summary}</p>}
+          {children && <div className="mt-4">{children}</div>}
+
+          <div className="grid gap-x-6 gap-y-3.5 mt-5 @4xl:grid-cols-3">
+            {must > 0 && <Meter label="Must-haves" value={count(report.matched_skills)} max={must} hue="hue-sky" />}
+            {nice > 0 && <Meter label="Nice-to-haves" value={count(report.matched_preferred)} max={nice} hue="hue-lilac" />}
+            {breakdown && <Meter label="Similarity" value={breakdown.semantic_score} hue="hue-pink" />}
+          </div>
+          {breakdown && (
+            <p className="mt-4 text-[13px] text-faint">
+              {skillShare > 0
+                ? `The score is ${skillShare}% skills (${breakdown.keyword_score}) and ${100 - skillShare}% similarity (${breakdown.semantic_score}).`
+                : `No known skills were named in the job, so the score is similarity only.`}
+            </p>
+          )}
         </div>
       </div>
-
-      <div className="grid gap-x-8 gap-y-4 mt-5 pt-4 border-t border-line @lg:grid-cols-3">
-        {must > 0 && <Meter label="Must-have skills" value={count(report.matched_skills)} max={must} />}
-        {nice > 0 && <Meter label="Nice-to-have skills" value={count(report.matched_preferred)} max={nice} />}
-        {breakdown && <Meter label="Overall similarity" value={breakdown.semantic_score} />}
-      </div>
-      {breakdown && (
-        <p className="mt-4 text-[13px] text-faint">
-          {skillShare > 0
-            ? `The score is ${skillShare}% skills (${breakdown.keyword_score}) and ${100 - skillShare}% similarity (${breakdown.semantic_score}).`
-            : `No known skills were named in the job, so the score is similarity only.`}
-        </p>
-      )}
-    </Card>
+    </Showpiece>
   );
 }

@@ -55,6 +55,9 @@ export function skillMarks(report) {
   ];
 }
 
+/** People whose resume says how long they have worked. Without that they have no place on the talent map. */
+export const canBeMapped = (candidates) => candidates.filter(({ years_experience }) => years_experience != null);
+
 export const candidatePath = (candidate) => `/roles/${candidate.role_id}/candidates/${candidate.id}`;
 
 export const SORTS = {

@@ -24,7 +24,7 @@ import { getAccountType, getToken } from "./lib/session";
 const TOAST_STYLE = {
   background: "var(--ink)",
   color: "var(--sheet)",
-  borderRadius: "4px",
+  borderRadius: "10px",
   fontSize: "14px",
   maxWidth: "min(420px, calc(100vw - 24px))",
 };

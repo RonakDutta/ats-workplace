@@ -1,59 +1,89 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowUp, Gauge, ListChecks, Moon, Quote, Sun } from "lucide-react";
 import Logo from "../components/Logo";
-import Badge from "../components/ui/Badge";
-import Button from "../components/ui/Button";
+import Button, { IconButton } from "../components/ui/Button";
 import { Field, Input, SecretInput } from "../components/ui/Field";
 import AccountTypePicker from "../features/account/AccountTypePicker";
-import ReportSummary from "../features/report/ReportSummary";
-import SkillsTable from "../features/report/SkillsTable";
+import Example from "../features/landing/Example";
 import usePageTitle from "../hooks/usePageTitle";
+import { cn } from "../lib/cn";
 import { setSession } from "../lib/session";
+import { useTheme } from "../lib/theme";
 import { errorMessage, loginUser, signupUser } from "../services/api";
 
 const MIN_PASSWORD = 6;
 
+const POINTS = [
+  { icon: Gauge, hue: "hue-sky", title: "A score out of 100", body: "For this resume and this job, not in general." },
+  { icon: Quote, hue: "hue-lilac", title: "The line that proves it", body: "Every skill found comes with the sentence it was found in." },
+  { icon: ListChecks, hue: "hue-coral", title: "What to fix first", body: "The gaps that cost the most, at the top." },
+];
+
+/** The landing page: what this is, the form to get in, and an example to play with. */
 export default function AuthPage() {
+  const [isSignup, setIsSignup] = useState(false);
+  const { dark, setTheme } = useTheme();
+
+  const openSignup = () => {
+    setIsSignup(true);
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+
   return (
-    <div className="min-h-dvh grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-      <div className="flex flex-col px-5 sm:px-10 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] bg-sheet lg:border-r border-line">
-        <Logo />
-        <main className="flex-1 flex items-start lg:items-center pt-10 pb-6">
-          <div className="w-full max-w-sm mx-auto">
-            <AuthForm />
+    <div className="relative isolate min-h-dvh overflow-x-clip">
+      <div aria-hidden="true" className="skyline absolute inset-x-0 top-0 h-[60rem] -z-10" />
+      <div className="max-w-[76rem] mx-auto px-5 sm:px-8 pt-[env(safe-area-inset-top,0px)] pb-[max(3rem,env(safe-area-inset-bottom,0px))]">
+        <header className="flex items-center justify-between h-18">
+          <Logo />
+          <IconButton icon={dark ? Sun : Moon} label={dark ? "Use light mode" : "Use dark mode"} onClick={() => setTheme(dark ? "light" : "dark")} />
+        </header>
+
+        <main>
+          <div className="grid items-start gap-x-16 gap-y-10 pt-6 pb-16 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_25.5rem] lg:pt-14 lg:pb-24">
+            <div className="lg:pt-6">
+              <h1 className="rise text-[42px] sm:text-[60px] xl:text-[70px] leading-[1.02] font-bold tracking-[-0.045em]">
+                See your resume the way <span className="text-accent">the job does.</span>
+              </h1>
+              <p className="rise mt-5 text-[17px] sm:text-[19px] leading-normal text-muted max-w-[46ch]" style={{ animationDelay: "80ms" }}>
+                Paste a job post, add your resume, and know where you stand before you apply. Hiring? Rank every applicant the same way.
+              </p>
+              <ul className="max-lg:hidden mt-9 grid gap-5 xl:grid-cols-3">
+                {POINTS.map(({ icon: Icon, hue, title, body }, index) => (
+                  <li key={title} className="rise flex gap-3.5 xl:block" style={{ animationDelay: `${160 + index * 70}ms` }}>
+                    <span aria-hidden="true" className={cn("flex items-center justify-center size-10 shrink-0 rounded-xl bg-hue-soft text-hue-ink", hue)}>
+                      <Icon className="size-5" />
+                    </span>
+                    <div className="xl:mt-3">
+                      <p className="font-semibold">{title}</p>
+                      <p className="text-[13.5px] text-muted">{body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rise rounded-2xl border border-line bg-sheet p-6 sm:p-8 shadow-[0_30px_60px_-28px_rgb(20_70_140/0.45)]" style={{ animationDelay: "120ms" }}>
+              <AuthForm key={isSignup} isSignup={isSignup} onSwitch={() => setIsSignup(!isSignup)} />
+            </div>
           </div>
+
+          <Example />
         </main>
+
+        <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 mt-14 pt-8 border-t border-line">
+          <p className="text-[20px] font-semibold tracking-[-0.02em]">Your turn. Bring a resume and a job post.</p>
+          <Button variant="primary" onClick={openSignup}>
+            Get your first score
+            <ArrowUp className="size-4" />
+          </Button>
+        </footer>
       </div>
-      <aside aria-label="Example report" className="hidden lg:flex sticky top-0 h-dvh items-center-safe justify-center p-10 overflow-hidden">
-        <div inert className="@container w-full max-w-2xl space-y-4">
-          <p className="text-muted">What you get, with a made-up resume:</p>
-          <ReportSummary report={SAMPLE} label="Strong match" badge={<Badge tone="tone-good">17 better than before</Badge>} />
-          <SkillsTable report={SAMPLE} />
-        </div>
-      </aside>
     </div>
   );
 }
 
-const SAMPLE = {
-  score: 84,
-  ai_summary: "Most of what the job asks for is on the resume, with a line that proves it. GraphQL is the one gap to close.",
-  matched_skills: ["React", "TypeScript", "Jest"],
-  missing_skills: ["GraphQL"],
-  matched_preferred: ["Accessibility"],
-  missing_preferred: [],
-  breakdown: { keyword_score: 86, semantic_score: 82, keyword_weight: 0.5 },
-  evidence: [
-    { skill: "React", quote: "Rebuilt the reporting dashboard in React, cutting load time by 40%" },
-    { skill: "TypeScript", quote: "Moved 200 components to TypeScript without pausing releases" },
-    { skill: "Jest", quote: "Set up Jest tests that run on every change" },
-    { skill: "Accessibility", quote: "Led the accessibility review that reached WCAG AA" },
-  ],
-};
-
-function AuthForm() {
+function AuthForm({ isSignup, onSwitch }) {
   const navigate = useNavigate();
-  const [isSignup, setIsSignup] = useState(false);
   const [accountType, setAccountType] = useState("seeker");
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState({});
@@ -102,13 +132,13 @@ function AuthForm() {
 
   return (
     <>
-      <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.02em]">
+      <h2 className="text-[24px] leading-tight font-bold tracking-[-0.025em]">
         {isSignup ? "Create your account" : "Sign in"}
-      </h1>
+      </h2>
       <p className="mt-1.5 text-muted">
         {isSignup
           ? "Pick what you are here for. You can switch any time."
-          : "Score your resume against any job, or rank everyone who applied to yours."}
+          : "Welcome back. Your scores are where you left them."}
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
@@ -150,10 +180,7 @@ function AuthForm() {
         <button
           type="button"
           className="link"
-          onClick={() => {
-            setIsSignup(!isSignup);
-            setErrors({});
-          }}
+          onClick={onSwitch}
         >
           {isSignup ? "Sign in" : "Create an account"}
         </button>

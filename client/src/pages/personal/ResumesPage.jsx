@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FileText, MoreHorizontal } from "lucide-react";
+import Initials from "../../components/Initials";
 import { ScoreMeter } from "../../components/Score";
 import { Page, PageHeader, PageStatus } from "../../components/Page";
 import { IconButton } from "../../components/ui/Button";
@@ -64,7 +65,7 @@ export default function ResumesPage() {
                     <ClickableRow key={resume.id} onOpen={() => navigate(`/resumes/${resume.id}`)}>
                       <Td className="max-w-0">
                         <span className="flex items-center gap-3">
-                          <FileText className="size-4.5 shrink-0 text-faint" />
+                          <Initials name={resume.name} icon={FileText} className="@max-lg:hidden" />
                           <span className="min-w-0">
                             <Link to={`/resumes/${resume.id}`} className="block @lg:truncate break-words font-medium group-hover:text-accent">
                               {resume.name}

@@ -4,8 +4,8 @@
 
 /* ---------------------------------------------------------------------------
    Palette
-   A quiet dashboard: near white canvas, white cards with a hairline border,
-   neutral greys, and one petrol accent for actions and plain data.
+   A cool canvas with soft white cards, and one rich showpiece at the top of a
+   page for the number that matters most. Colour comes from the data.
 
    Three colours carry a judgement and are used for nothing else:
 
@@ -17,51 +17,71 @@
    readable text, and `tone-mark` a solid shape such as a dot or a bar.
    The marks were checked for colour blindness next to each other, in the order
    good, warn, info, bad. `gap` only ever sits beside the accent.
+   `tone-block` and `tone-on` are a big filled area and the text on it.
+
+   Six `hue-*` classes carry no judgement. They tint initials and icons, and three
+   of them also have a mark for charts.
 --------------------------------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
-  --canvas: #fafafa;
+  --canvas: #f5f8fc;
   --sheet: #ffffff;
-  --sunken: #f7f7f8;
-  --hover: #f4f4f5;
-  --fill: #ececee;
+  --sunken: #f8fafd;
+  --hover: #f1f6fc;
+  --fill: #e3ebf4;
 
-  --line: #e6e6e9;
-  --line-strong: #d4d4d9;
+  --line: #e1e9f2;
+  --line-strong: #c2cfdd;
 
-  --ink: #18181b;
-  --muted: #47474e;
-  --faint: #6b6b73;
+  --ink: #111f2e;
+  --muted: #3d4d5e;
+  --faint: #5a6a7c;
 
-  --accent: #08708f;
-  --accent-hover: #065a74;
-  --accent-soft: #e6f4f9;
+  --accent: #0a6ebd;
+  --accent-hover: #085a9c;
+  --accent-soft: #e0f0ff;
   --on-accent: #ffffff;
   --danger: #b8282f;
   --danger-soft: #fdecec;
 
-  --good-mark: #12935a;
-  --good-soft: #e7f6ee;
-  --good-ink: #0d7a49;
+  --good-mark: #0fa968;
+  --good-soft: #d9f8e9;
+  --good-ink: #08704a;
   --warn-mark: #e5a50a;
-  --warn-soft: #fdf3da;
+  --warn-soft: #fff0c9;
   --warn-ink: #8a5a00;
-  --bad-mark: #d9434a;
-  --bad-soft: #fdecec;
+  --bad-mark: #e8505b;
+  --bad-soft: #ffe5e4;
   --bad-ink: #b8282f;
-  --info-mark: #0b7ea4;
-  --info-soft: #e6f4f9;
-  --info-ink: #08708f;
+  --info-mark: #1488db;
+  --info-soft: #e0f0ff;
+  --info-ink: #085a9c;
   --plain-mark: #a1a1aa;
   --plain-soft: #f1f1f3;
   --plain-ink: #52525b;
-  --gap-mark: #e8833a;
+  --gap-mark: #ff8b4a;
+
+  --good-block: #54dba0;
+  --warn-block: #ffc845;
+  --bad-block: #ff9382;
+
+  --pop-ink: #111f2e;
+  --sky: #0a72c4;
+  --lilac: #6b4bd8;
+  --mint: #0c8a5c;
+  --sun: #a86a00;
+  --coral: #c9482c;
+  --pink: #c23b7c;
+  --sky-mark: #1488db;
+  --lilac-mark: #7f5ff0;
+  --pink-mark: #e0559a;
+
 
   --scrim: rgb(24 24 27 / 0.4);
   --float: 0 0 0 1px rgb(24 24 27 / 0.07), 0 4px 8px -2px rgb(24 24 27 / 0.08), 0 16px 32px -8px rgb(24 24 27 / 0.16);
-  --raise: 0 1px 2px 0 rgb(24 24 27 / 0.05);
+  --raise: 0 1px 2px 0 rgb(20 60 110 / 0.06), 0 6px 20px -8px rgb(20 60 110 / 0.14);
 }
 
 /* Screen only, so a page printed from dark mode still comes out black on white. */
@@ -69,23 +89,23 @@
   .dark {
     color-scheme: dark;
 
-    --canvas: #111112;
-    --sheet: #191919;
-    --sunken: #1e1e20;
-    --hover: #242427;
-    --fill: #2e2e32;
+    --canvas: #0b1017;
+    --sheet: #141c27;
+    --sunken: #18212d;
+    --hover: #1c2735;
+    --fill: #293646;
 
-    --line: #2a2a2e;
-    --line-strong: #3d3d43;
+    --line: #222e3d;
+    --line-strong: #394a5e;
 
-    --ink: #f4f4f5;
-    --muted: #c9c9cf;
-    --faint: #9e9ea6;
+    --ink: #f2f6fb;
+    --muted: #c5d0dd;
+    --faint: #94a4b7;
 
-    --accent: #4bb8dc;
-    --accent-hover: #74cbe8;
-    --accent-soft: #14303a;
-    --on-accent: #0b1518;
+    --accent: #5bb8f5;
+    --accent-hover: #86cbf9;
+    --accent-soft: #142d47;
+    --on-accent: #07192a;
     --danger: #f58e92;
     --danger-soft: #331a1b;
 
@@ -98,13 +118,24 @@
     --bad-mark: #e05a60;
     --bad-soft: #331a1b;
     --bad-ink: #f58e92;
-    --info-mark: #2a9fc4;
-    --info-soft: #14303a;
-    --info-ink: #74cbe8;
+    --info-mark: #3a9be0;
+    --info-soft: #142d47;
+    --info-ink: #8accf8;
     --plain-mark: #71717a;
     --plain-soft: #28282b;
     --plain-ink: #c9c9cf;
-    --gap-mark: #d9722b;
+    --gap-mark: #e87f3e;
+
+    --sky: #6cc0f8;
+    --lilac: #b7a1ff;
+    --mint: #54dba0;
+    --sun: #ffc845;
+    --coral: #ff9382;
+    --pink: #ff9fc8;
+    --sky-mark: #3a9be0;
+    --lilac-mark: #9a82fa;
+    --pink-mark: #e56ba8;
+
 
     --scrim: rgb(0 0 0 / 0.6);
     --float: 0 0 0 1px #35353b, 0 16px 40px -8px rgb(0 0 0 / 0.6);
@@ -112,22 +143,133 @@
   }
 }
 
-.tone-good { --tone-mark: var(--good-mark); --tone-soft: var(--good-soft); --tone-ink: var(--good-ink); }
-.tone-warn { --tone-mark: var(--warn-mark); --tone-soft: var(--warn-soft); --tone-ink: var(--warn-ink); }
-.tone-bad { --tone-mark: var(--bad-mark); --tone-soft: var(--bad-soft); --tone-ink: var(--bad-ink); }
+.tone-good { --tone-mark: var(--good-mark); --tone-soft: var(--good-soft); --tone-ink: var(--good-ink); --tone-block: var(--good-block); --tone-on: var(--pop-ink); }
+.tone-warn { --tone-mark: var(--warn-mark); --tone-soft: var(--warn-soft); --tone-ink: var(--warn-ink); --tone-block: var(--warn-block); --tone-on: var(--pop-ink); }
+.tone-bad { --tone-mark: var(--bad-mark); --tone-soft: var(--bad-soft); --tone-ink: var(--bad-ink); --tone-block: var(--bad-block); --tone-on: var(--pop-ink); }
 .tone-info { --tone-mark: var(--info-mark); --tone-soft: var(--info-soft); --tone-ink: var(--info-ink); }
 .tone-plain { --tone-mark: var(--plain-mark); --tone-soft: var(--plain-soft); --tone-ink: var(--plain-ink); }
 .tone-gap { --tone-mark: var(--gap-mark); --tone-soft: var(--warn-soft); --tone-ink: var(--warn-ink); }
 
+.hue-sky { --hue: var(--sky); --tone-mark: var(--sky-mark); }
+.hue-lilac { --hue: var(--lilac); --tone-mark: var(--lilac-mark); }
+.hue-pink { --hue: var(--pink); --tone-mark: var(--pink-mark); }
+.hue-mint { --hue: var(--mint); }
+.hue-sun { --hue: var(--sun); }
+.hue-coral { --hue: var(--coral); }
+
+/* The one rich surface on a page. In the light theme it is a clear sky with a
+   little warmth at the foot, in the dark theme deep blue with brighter marks.
+   On paper it is an ordinary card. */
+@media screen {
+  .showpiece {
+    --fill: rgb(20 70 120 / 0.11);
+    --line: rgb(20 70 120 / 0.12);
+    --line-strong: rgb(20 70 120 / 0.28);
+    --faint: #4b5d70;
+    --dots: rgb(10 90 170 / 0.2);
+
+    background:
+      radial-gradient(46rem 26rem at 94% -24%, rgb(84 176 255 / 0.5), transparent 68%),
+      radial-gradient(34rem 20rem at -4% 118%, rgb(255 186 130 / 0.38), transparent 68%),
+      linear-gradient(#f3f9ff, #fff);
+    background-origin: border-box;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 26px 46px -30px rgb(30 90 160 / 0.5);
+  }
+  .showpiece::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(var(--dots) 1px, transparent 1.2px) 0 0 / 20px 20px;
+    mask-image: linear-gradient(200deg, #000, transparent 55%);
+  }
+  .showpiece .glow {
+    filter: drop-shadow(0 3px 5px color-mix(in oklab, currentColor 38%, transparent));
+  }
+
+  .dark .showpiece {
+    --sheet: #13264a;
+    --sunken: rgb(255 255 255 / 0.04);
+    --hover: rgb(255 255 255 / 0.1);
+    --fill: rgb(255 255 255 / 0.13);
+    --line: rgb(255 255 255 / 0.1);
+    --line-strong: rgb(255 255 255 / 0.26);
+    --ink: #f5f9ff;
+    --muted: #cbd9ec;
+    --faint: #a3b6d1;
+    --dots: rgb(255 255 255 / 0.15);
+    --accent: #6cc4ff;
+    --accent-hover: #97d5ff;
+    --accent-soft: rgb(108 196 255 / 0.16);
+    --on-accent: #07192f;
+    --good-mark: #35d6a8;
+    --good-soft: rgb(53 214 168 / 0.16);
+    --good-ink: #7debc8;
+    --warn-mark: #ffc64d;
+    --warn-soft: rgb(255 198 77 / 0.16);
+    --warn-ink: #ffd988;
+    --bad-mark: #ff7a73;
+    --bad-soft: rgb(255 122 115 / 0.18);
+    --bad-ink: #ffb0ab;
+    --info-mark: #58bcff;
+    --info-soft: rgb(88 188 255 / 0.16);
+    --info-ink: #a5dbff;
+    --sky-mark: #58bcff;
+    --lilac-mark: #b3a1ff;
+    --pink-mark: #ff8fc0;
+
+    background:
+      radial-gradient(48rem 26rem at 92% -18%, rgb(62 138 255 / 0.5), transparent 68%),
+      radial-gradient(38rem 22rem at -6% 118%, rgb(40 110 220 / 0.32), transparent 68%),
+      #0a152b;
+    background-origin: border-box;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 28px 48px -28px rgb(0 0 0 / 0.7);
+  }
+  .dark .showpiece .glow {
+    filter: drop-shadow(0 0 7px color-mix(in oklab, currentColor 65%, transparent));
+  }
+
+  /* The same sky behind the top of the landing page. */
+  .skyline {
+    background:
+      radial-gradient(60rem 34rem at 88% -8%, rgb(84 176 255 / 0.5), transparent 70%),
+      radial-gradient(44rem 28rem at 4% 62%, rgb(255 186 130 / 0.3), transparent 70%);
+    mask-image: linear-gradient(#000 55%, transparent);
+  }
+  .skyline::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(rgb(10 90 170 / 0.2) 1px, transparent 1.2px) 0 0 / 22px 22px;
+    mask-image: linear-gradient(215deg, #000, transparent 58%);
+  }
+  .dark .skyline {
+    background:
+      radial-gradient(60rem 34rem at 88% -8%, rgb(62 138 255 / 0.36), transparent 70%),
+      radial-gradient(44rem 28rem at 4% 62%, rgb(40 110 220 / 0.2), transparent 70%);
+  }
+  .dark .skyline::before {
+    background-image: radial-gradient(rgb(255 255 255 / 0.15) 1px, transparent 1.2px);
+  }
+}
+
+/* A filled chart shape, lighter towards its end so it has some depth. */
+.bar-x { background-image: linear-gradient(to right, var(--tone-mark), color-mix(in oklab, var(--tone-mark) 72%, white)); }
+.bar-y { background-image: linear-gradient(to top, var(--tone-mark), color-mix(in oklab, var(--tone-mark) 72%, white)); }
+
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Square corners, only just softened. Nothing in the app is a round pill. */
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
+  /* Soft corners that grow with the size of the thing. Badges and buttons stay short of a round pill. */
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
 
   --color-canvas: var(--canvas);
   --color-sheet: var(--sheet);
@@ -150,6 +292,12 @@
   --color-tone-mark: var(--tone-mark);
   --color-tone-soft: var(--tone-soft);
   --color-tone-ink: var(--tone-ink);
+  --color-tone-block: var(--tone-block);
+  --color-tone-on: var(--tone-on);
+  --color-hue-soft: color-mix(in oklab, var(--hue) 15%, var(--sheet));
+  --color-hue-ink: color-mix(in oklab, var(--hue) 82%, var(--ink));
+  --color-pop-ink: var(--pop-ink);
+
 
   --shadow-float: var(--float);
   --shadow-raise: var(--raise);
@@ -214,7 +362,7 @@
     color: var(--tone-ink);
     font-weight: 550;
     padding: 0.05em 0.25em;
-    border-radius: 2px;
+    border-radius: 4px;
     box-decoration-break: clone;
   }
 }
@@ -231,6 +379,55 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Charts draw themselves once, when they first show. */
+  .grow-x {
+    transform-origin: left;
+    animation: grow-x 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .grow-y {
+    transform-origin: bottom;
+    animation: grow-y 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  /* The landing page settles into place, one piece after another. */
+  .rise {
+    animation: rise 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .tick-in {
+    animation: tick-in 300ms ease-out backwards;
+  }
+  @keyframes tick-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .draw {
+    animation: draw 800ms ease-out;
+  }
+  @keyframes draw {
+    from {
+      stroke-dasharray: 0 1;
+    }
+    to {
+      stroke-dasharray: 1 0;
+    }
+  }
+
   .drawer-in {
     animation: drawer-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }

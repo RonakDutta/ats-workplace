@@ -1,16 +1,18 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { Page, PageHeader, PageStatus } from "../../components/Page";
 import { ButtonLink } from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import EmptyState from "../../components/ui/EmptyState";
-import Stats from "../../components/ui/Stat";
+import Showpiece from "../../components/Showpiece";
 import CandidateCharts from "../../features/candidates/CandidateCharts";
 import CandidateTable from "../../features/candidates/CandidateTable";
+import TalentMap from "../../features/candidates/TalentMap";
 import useCandidateActions from "../../features/candidates/useCandidateActions";
 import useLoad from "../../hooks/useLoad";
-import { SORTS } from "../../lib/candidates";
+import { canBeMapped, candidatePath, displayName, SORTS } from "../../lib/candidates";
+import { cn } from "../../lib/cn";
 import { plural } from "../../lib/format";
 import { firstName } from "../../lib/session";
 import { average } from "../../lib/stats";
@@ -22,6 +24,8 @@ const load = async () => {
   const [roles, candidates] = await Promise.all([getAllRoles(), getAllCandidates()]);
   return { roles, candidates };
 };
+
+const firstWord = (name) => name.split(" ")[0];
 
 const newRole = (label = "New role") => (
   <ButtonLink to="/roles/new" variant="primary">
@@ -41,6 +45,11 @@ export default function OverviewPage() {
 function Overview({ roles, candidates, setList }) {
   const actions = useCandidateActions(setList);
   const waiting = candidates.filter(({ status }) => status === "new").sort(SORTS.score.compare);
+  const meanScore = average(candidates.map(({ score }) => score));
+  const openRoles = new Set(waiting.map(({ role_id }) => role_id)).size;
+  const strong = candidates.filter(({ score }) => score >= 80).length;
+  const next = waiting[0];
+  const hasMap = canBeMapped(candidates).length > 1;
   const shortlisted = candidates.filter(({ status }) => status === "shortlisted");
 
   return (
@@ -57,14 +66,41 @@ function Overview({ roles, candidates, setList }) {
           </Card>
         ) : (
           <>
-            <Stats
-              items={[
-                { label: "To review", value: waiting.length, note: "no decision yet", to: "/candidates?status=new" },
+            <Showpiece
+              stats={[
                 { label: "Shortlisted", value: shortlisted.length, note: `of ${plural(candidates.length, "candidate")}`, to: "/candidates?status=shortlisted" },
-                { label: "Average score", value: average(candidates.map(({ score }) => score)), note: "across all roles" },
-                { label: "Roles", value: roles.length, note: `${plural(roles.filter((role) => role.new_count > 0).length, "role")} with people to review`, to: "/roles" },
+                { label: "Strong matches", value: strong, note: "scored 80 or more" },
+                { label: "Average score", value: meanScore, note: "across all roles" },
+                { label: "Roles", value: roles.length, note: `${openRoles} with people to review`, to: "/roles" },
               ]}
-            />
+            >
+              <div className={cn("grid gap-x-10 gap-y-7", hasMap && "@4xl:grid-cols-[15rem_minmax(0,1fr)]")}>
+                <div className="flex flex-col items-start justify-center">
+                  <h2 className="text-[17px] font-semibold">{next ? "Waiting for your decision" : "All caught up"}</h2>
+                  <p className="mt-2 text-[88px] leading-[0.95] font-bold tracking-[-0.055em]">{waiting.length}</p>
+                  {next ? (
+                    <>
+                      <p className="mt-3 text-muted">
+                        Start with {displayName(next)}, who scored {next.score} for {next.role_title}.
+                      </p>
+                      <ButtonLink to={candidatePath(next)} variant="primary" className="mt-4">
+                        Review {firstWord(displayName(next))}
+                        <ArrowRight className="size-4" />
+                      </ButtonLink>
+                    </>
+                  ) : (
+                    <p className="mt-3 text-muted">Everyone has a decision.</p>
+                  )}
+                </div>
+                {hasMap && (
+                  <div className="min-w-0">
+                    <h2 className="text-[17px] font-semibold">Talent map</h2>
+                    <p className="mb-3 text-[13px] text-faint">Score against experience. Every dot is a person, click one to open them.</p>
+                    <TalentMap candidates={candidates} />
+                  </div>
+                )}
+              </div>
+            </Showpiece>
             <Card
               flush
               title="Review next"
@@ -105,7 +141,7 @@ function Welcome() {
         <ol className="space-y-4">
           {STEPS.map(([title, body], index) => (
             <li key={title} className="flex gap-3">
-              <span className="flex items-center justify-center size-6 shrink-0 rounded-sm bg-accent-soft text-accent text-[13px] font-semibold">{index + 1}</span>
+              <span className="flex items-center justify-center size-7 shrink-0 rounded-md bg-accent-soft text-accent text-[13px] font-semibold">{index + 1}</span>
               <div>
                 <p className="font-medium">{title}</p>
                 <p className="text-muted">{body}</p>

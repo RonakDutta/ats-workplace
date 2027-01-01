@@ -54,7 +54,7 @@ function AccountMenu() {
           {...props}
           type="button"
           aria-label={`Account of ${user?.name}`}
-          className="ml-1 flex items-center justify-center size-10 pointer-fine:size-8 shrink-0 rounded-sm bg-accent-soft text-accent text-[12.5px] font-semibold"
+          className="ml-1 flex items-center justify-center size-10 pointer-fine:size-8 shrink-0 rounded-lg bg-accent-soft text-accent text-[12.5px] font-semibold"
         >
           {initials(user?.name)}
         </button>

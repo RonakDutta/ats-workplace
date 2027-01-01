@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { cn } from "../../lib/cn";
 
 const VARIANTS = {
-  primary: "bg-accent text-on-accent border-transparent shadow-raise hover:bg-accent-hover",
+  primary: "bg-accent text-on-accent border-transparent shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_2px_6px_-1px_rgb(10_80_150/0.4)] hover:bg-accent-hover",
   secondary: "bg-sheet text-ink border-line-strong shadow-raise hover:bg-hover",
   ghost: "bg-transparent text-muted border-transparent hover:bg-hover hover:text-ink",
   danger: "bg-transparent text-danger border-transparent hover:bg-danger-soft",

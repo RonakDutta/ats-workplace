@@ -113,7 +113,7 @@ function HealthCheck({ resume }) {
         {ordered.map(({ id, ok, title, detail }) => {
           const Icon = ok ? CircleCheck : CircleAlert;
           return (
-            <li key={id} className={cn("flex gap-3 px-4 py-2.5", ok ? "tone-good" : "tone-warn")}>
+            <li key={id} className={cn("flex gap-3 px-5 py-2.5", ok ? "tone-good" : "tone-warn")}>
               <Icon aria-label={ok ? "Passed" : "Needs work"} className="size-4.5 mt-0.5 shrink-0 text-tone-ink" />
               <div>
                 <p className={cn(!ok && "font-medium")}>{title}</p>

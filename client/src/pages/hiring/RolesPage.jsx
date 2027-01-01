@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MoreHorizontal, Plus } from "lucide-react";
+import Initials from "../../components/Initials";
 import { ScoreMeter } from "../../components/Score";
 import Legend from "../../components/charts/Legend";
 import { SplitLine } from "../../components/charts/SplitBar";
@@ -88,16 +89,21 @@ function RolesTable({ roles }) {
       </thead>
       <tbody>
         {roles.map((role) => {
-          const pipeline = role.candidate_count > 0 ? <SplitLine parts={decisionParts((id) => role[`${id}_count`])} /> : <span className="text-faint">–</span>;
+          const pipeline = role.candidate_count > 0 ? <SplitLine parts={decisionParts((id) => role[`${id}_count`])} className="grow-x h-3" /> : <span className="text-faint">–</span>;
           return (
             <ClickableRow key={role.id} onOpen={() => navigate(`/roles/${role.id}`)}>
               <Td className="max-w-0">
-                <Link to={`/roles/${role.id}`} className="block truncate font-medium group-hover:text-accent">
-                  {role.title}
-                </Link>
-                <span className="block truncate text-[13px] text-faint">
-                  {plural(role.candidate_count, "candidate")}
-                  <span className="@lg:hidden">, {role.new_count} to review</span>
+                <span className="flex items-center gap-3">
+                  <Initials name={role.title} />
+                  <span className="min-w-0">
+                    <Link to={`/roles/${role.id}`} className="block truncate font-medium group-hover:text-accent">
+                      {role.title}
+                    </Link>
+                    <span className="block truncate text-[13px] text-faint">
+                      {plural(role.candidate_count, "candidate")}
+                      <span className="@lg:hidden">, {role.new_count} to review</span>
+                    </span>
+                  </span>
                 </span>
                 {role.candidate_count > 0 && <div className="@2xl:hidden mt-1.5">{pipeline}</div>}
               </Td>

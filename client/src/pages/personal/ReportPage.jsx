@@ -2,6 +2,7 @@ import React from "react";
 import { useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ArrowDown, ArrowUp, FileUp, MoreHorizontal, Printer } from "lucide-react";
+import Initials from "../../components/Initials";
 import Notice from "../../components/Notice";
 import { Columns, Page, PageHeader, PageStatus } from "../../components/Page";
 import { Working } from "../../components/Progress";
@@ -19,6 +20,7 @@ import useResumeActions from "../../features/resumes/useResumeActions";
 import useLoad from "../../hooks/useLoad";
 import useScoreJob from "../../hooks/useScoreJob";
 import { skillMarks } from "../../lib/candidates";
+import { companyOf } from "../../lib/jobs";
 import { tierFor } from "../../lib/score";
 import { errorMessage, getJobById, updateJob } from "../../services/api";
 
@@ -65,6 +67,7 @@ function Report({ job, setJob }) {
     <Page>
       <PageHeader
         crumbs={[{ to: "/scores", label: "My scores" }]}
+        mark={<Initials name={companyOf(job.title)} large />}
         title={job.title}
         intro={scored && `Scored with ${job.resume_name}`}
         actions={
@@ -160,8 +163,8 @@ function Tips({ tips }) {
     <Card flush title="Fix these first" hint="Most useful at the top. Only add what is true for you.">
       <ol className="divide-y divide-line">
         {tips.map(({ title, detail }, index) => (
-          <li key={title} className="flex gap-3 px-4 py-3">
-            <span className="flex items-center justify-center size-6 shrink-0 rounded-sm bg-accent-soft text-accent text-[13px] font-semibold">{index + 1}</span>
+          <li key={title} className="flex gap-3 px-5 py-3">
+            <span className="flex items-center justify-center size-7 shrink-0 rounded-md bg-accent-soft text-accent text-[13px] font-semibold">{index + 1}</span>
             <div className="min-w-0">
               <p className="font-medium">{title}</p>
               <p className="text-muted max-w-[72ch]">{detail}</p>
